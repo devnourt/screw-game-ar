@@ -64,7 +64,7 @@
     .game-info{color:var(--muted);font-size:12px;margin:7px 0}.game-select{border:1px solid #344438;background:#101812;border-radius:9px;padding:8px;color:#f5f5ed;margin:4px}
     .waiting-title{font-size:16px;font-weight:800;margin-bottom:6px}.waiting-copy{color:#d0dfd0;font-size:12px;margin-bottom:12px}.game-message{margin-top:10px}
     @keyframes screen-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes deal-in{from{opacity:0;transform:translateY(24px) rotateY(90deg) scale(.8)}to{opacity:1;transform:translateY(0) rotateY(0) scale(1)}}@keyframes card-pop{from{opacity:0;transform:translateY(-18px) rotate(7deg) scale(.85)}to{opacity:1;transform:none}}@keyframes pulse{from{opacity:.6}to{opacity:1}}@keyframes deck-pulse{from{filter:brightness(1);transform:translateY(0)}to{filter:brightness(1.22);transform:translateY(-4px)}}
-    @media(max-width:700px){.nav{height:64px}.online{font-size:10px}.game-screen{padding-top:12px}.game-top{align-items:flex-start}.room-title{font-size:16px}.room-tools{gap:5px}.room-code{font-size:10px;padding:7px 9px}.table-shell{min-height:430px;padding:14px 8px;border-width:5px;border-radius:23px}.seats{gap:6px;min-height:95px}.seat{min-width:96px;padding:8px 7px}.seat-name{font-size:11px}.mini-card{width:24px;height:38px}.table-center{min-height:198px;gap:20px}.pile{width:62px;height:90px}.drawn-slot{width:70px;height:104px}.drawn-card{width:62px;height:90px}.table-hint{font-size:9px}.my-hand{min-height:112px;gap:5px}.playing-card{width:clamp(52px,15vw,68px);height:clamp(80px,23vw,102px)}.card-face{font-size:23px}.game-panel{padding:14px}.actions{grid-template-columns:1fr}.wrap.in-room{width:96%}}
+    @media(max-width:700px){.nav{height:64px}.online{font-size:10px}.game-screen{padding-top:12px}.game-top{align-items:flex-start;flex-wrap:wrap}.room-title{font-size:16px}.room-tools{gap:5px;flex-wrap:wrap;justify-content:flex-start}.room-tools .btn{font-size:10px;padding:8px 10px}.room-code{font-size:10px;padding:7px 9px}.table-shell{min-height:430px;padding:14px 8px;border-width:5px;border-radius:23px}.seats{gap:6px;min-height:95px}.seat{min-width:96px;padding:8px 7px}.seat-name{font-size:11px}.mini-card{width:24px;height:38px}.table-center{min-height:198px;gap:20px}.pile{width:62px;height:90px}.drawn-slot{width:70px;height:104px}.drawn-card{width:62px;height:90px}.table-hint{font-size:9px}.my-hand{min-height:112px;gap:5px}.playing-card{width:clamp(52px,15vw,68px);height:clamp(80px,23vw,102px)}.card-face{font-size:23px}.game-panel{padding:14px}.actions{grid-template-columns:1fr}.wrap.in-room{width:96%}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
 </head>
@@ -270,7 +270,7 @@
       $('game-content').innerHTML = `
         <div class="game-top">
           <div><div class="room-title">طاولة سكرو</div><div class="game-info">${escapeHtml(activeRoom)} · ${players.length}/6 لاعبين</div></div>
-          <div class="room-tools"><span class="room-code">كود الغرفة: <strong>${escapeHtml(activeRoom)}</strong></span><button class="btn secondary" type="button" data-action="copy-code">نسخ الكود</button></div>
+          <div class="room-tools"><span class="room-code">كود الغرفة: <strong>${escapeHtml(activeRoom)}</strong></span><button class="btn secondary" type="button" data-action="copy-code">نسخ الكود</button><button class="btn secondary" type="button" data-action="back">الرئيسية</button></div>
         </div>
         <div class="table-shell">
           <div class="seats">${seats}</div>
@@ -382,6 +382,19 @@
     }
     gameScreen.addEventListener('click', async event => {
       if (suppressCardClick) { suppressCardClick = false; return; }
+      if (event.target.closest('[data-action="back"]')) {
+        localStorage.removeItem('screw-active-room');
+        clearInterval(refreshTimer);
+        clearTimeout(revealTimer);
+        activeRoom = null;
+        lastRoomData = null;
+        lastRenderKey = '';
+        selectedCard = null;
+        privateNotice = '';
+        $('wrap').classList.remove('in-room');
+        $('game-screen').classList.remove('visible');
+        return;
+      }
       if (event.target.closest('[data-action="copy-code"]')) {
         try {
           await navigator.clipboard.writeText(activeRoom);
