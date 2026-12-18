@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101812">
+  <title>سكرو — لمّة ورق أونلاين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#101812;--panel:#18231b;--muted:#a9b5a9;--lime:#c4f06a;--line:#2b392d}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 5%,#263c28 0,transparent 35%),var(--bg);color:#f5f5ed;font-family:Alexandria,Arial,sans-serif;min-height:100vh}
+    button,input{font:inherit}.wrap{width:min(1120px,92%);margin:auto}.nav{height:84px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:21px}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--lime);color:#182316;font-size:23px;transform:rotate(-7deg)}
+    .online{color:var(--muted);font-size:13px}.online i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lime);margin-left:8px;box-shadow:0 0 12px #c4f06a}
+    main{display:grid;grid-template-columns:1fr .9fr;align-items:center;gap:70px;padding:72px 0 80px}.eyebrow{color:var(--lime);font-size:13px;font-weight:700;letter-spacing:.04em}
+    h1{font-size:clamp(42px,6vw,70px);line-height:1.2;margin:17px 0 18px;letter-spacing:-.05em}.intro{color:#bdc6bd;line-height:2;font-size:16px;max-width:500px}
+    .cards{height:265px;position:relative;margin:38px 0 0}.card{position:absolute;width:150px;height:210px;border-radius:15px;border:1px solid #f5f5ed4a;background:linear-gradient(145deg,#28452e,#1c2e20);box-shadow:0 18px 45px #0007;display:grid;place-items:center;font-size:56px;font-weight:700;color:var(--lime)}
+    .card:after{content:"";position:absolute;inset:9px;border:1px solid #ffffff2b;border-radius:10px}.c1{right:10%;top:30px;transform:rotate(-16deg)}.c2{right:36%;top:4px;transform:rotate(5deg);background:linear-gradient(145deg,#f5f0dc,#d9dec2);color:#213622}.c3{right:62%;top:35px;transform:rotate(17deg)}
+    .suit{position:absolute;bottom:15px;font-size:19px;color:#ffffff95}
+    .panel{background:#18231beF;border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:0 25px 80px #0003}
+    .panel h2{font-size:23px;margin:0 0 7px}.sub{color:var(--muted);font-size:13px;margin:0 0 25px;line-height:1.8}
+    label{display:block;font-size:13px;color:#d6ddd5;margin:0 0 9px}.field{margin-bottom:19px}
+    input{width:100%;border:1px solid #344438;background:#101812;border-radius:12px;padding:14px 15px;color:white;outline:none;transition:.2s}
+    input:focus{border-color:var(--lime);box-shadow:0 0 0 3px #c4f06a20}input::placeholder{color:#68756b}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:22px}
+    .btn{border:0;border-radius:12px;padding:14px 12px;font-weight:700;cursor:pointer;transition:transform .15s,filter .15s}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+    .primary{background:var(--lime);color:#172115}.secondary{background:#26352a;color:#f5f5ed;border:1px solid #3a4b3c}
+    .divider{display:flex;align-items:center;gap:12px;color:#718071;font-size:12px;margin:22px 0}.divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
+    .hint{font-size:12px;color:#849085;line-height:1.8;margin:17px 0 0}.message{display:none;margin-top:15px;border-radius:10px;padding:12px;font-size:13px;line-height:1.7}.message.show{display:block}.message.error{background:#612d2d;color:#ffe1df}.message.ok{background:#263c29;color:#dff8c7}
+    .room-live{display:none;margin-top:18px;padding:16px;border-radius:14px;background:#101812;border:1px solid var(--line);font-size:13px;line-height:1.8}
+    .room-live.visible{display:block}.room-live h3{margin:0 0 8px;font-size:16px}.room-live .btn{padding:10px;font-size:12px;margin:5px 4px 0 0}
+    .players-list{color:#bdc6bd;margin:8px 0 13px}.hand{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.playing-card{width:55px;height:76px;border-radius:9px;background:#e8e8d9;color:#182316;display:grid;place-items:center;font-size:21px;font-weight:800;border:2px solid #fff9;cursor:pointer}
+    .playing-card.hidden{background:repeating-linear-gradient(135deg,#28452e,#28452e 6px,#36583b 6px,#36583b 12px);color:#d9ebce;border-color:#638267}
+    .playing-card.selected{outline:3px solid var(--lime);transform:translateY(-3px)}.game-info{color:var(--muted);font-size:12px;margin:7px 0}
+    .game-select{border:1px solid #344438;background:#101812;border-radius:9px;padding:8px;color:#f5f5ed;margin:4px}
+    footer{border-top:1px solid #ffffff12;padding:22px 0;color:#89958a;font-size:12px;display:flex;justify-content:space-between}
+    @media(max-width:760px){main{grid-template-columns:1fr;gap:16px;padding:48px 0}.visual{text-align:center}.intro{margin:auto}.cards{width:min(400px,100%);margin:30px auto 0;height:200px}.card{width:115px;height:165px;font-size:44px}.c1{right:9%}.c2{right:36%}.c3{right:63%}.panel{padding:24px}.online{font-size:11px}footer{gap:10px;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="nav">
+      <div class="brand"><span class="brand-mark">♠</span><span>سكرو</span></div>
+      <div class="online"><i></i>اللعب مع أصحابك، من أي مكان</div>
+    </header>
+    <main>
+      <section class="visual">
+        <span class="eyebrow">اللَمّة بقت أونلاين</span>
+        <h1>خبّي ورقك.<br>وركّز معاهم.</h1>
+        <p class="intro">٤ كروت لكل لاعب، شوف كارتين وخبّي الباقي. اسحب وبدّل، ولما تحس إن مجموعك أقل نادي «سكرو»!</p>
+        <div class="cards" aria-hidden="true">
+          <div class="card c1">7<span class="suit">♣</span></div>
+          <div class="card c2">?</div>
+          <div class="card c3">2<span class="suit">♥</span></div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>جاهز تلعب؟</h2>
+        <p class="sub">اكتب اسمك، اعمل غرفة وشارك كودها مع أصحابك. العبوا لحد ٦ لاعبين.</p>
+        <form id="room-form">
+          <div class="field">
+            <label for="player-name">اسمك على الطاولة</label>
+            <input id="player-name" maxlength="18" placeholder="مثال: مروان" autocomplete="nickname" required>
+          </div>
+          <div class="field">
+            <label for="room-code">كود الغرفة <span style="color:#819083">(لو هتنضم)</span></label>
+            <input id="room-code" maxlength="6" placeholder="مثال: K7P2QX" dir="ltr" style="text-transform:uppercase">
+          </div>
+          <div class="actions">
+            <button class="btn primary" type="button" id="create-room">＋ اعمل غرفة</button>
+            <button class="btn secondary" type="submit">ادخل الغرفة ←</button>
+          </div>
+          <div id="message" class="message" role="status"></div>
+          <section id="room-live" class="room-live" aria-live="polite"></section>
+          <p class="hint">الغرفة الخاصة بتجمعكم بكود واحد. خلي الكود مع أصحابك وبس.</p>
+        </form>
+      </section>
+    </main>
+    <footer><span>سكرو — لعبة ورق للأصحاب</span><span>اتفقوا على القواعد قبل ما تبدأوا!</span></footer>
+  </div>
+  <script>
+    // Public browser key only. Never put a Supabase secret/service_role key here.
+    const SUPABASE_URL = 'https://qckqkxktkflbnjwolohs.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_p3CSac2nbL0ZnZqcXRIXkQ_o7RKyQ9H';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const message = $('message');
+    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let activeRoom = null;
+    let refreshTimer = null;
+    let selectedCard = null;
+    let selectedTarget = null;
+    let selectedTargetCard = 1;
+    let basraExtra = '';
+    let privateNotice = '';
+    let lastRoomData = null;
+    function show(text, kind='ok') {
+      message.textContent = text;
+      message.className = `message show ${kind}`;
+    }
+    async function getName() {
+      const name = $('player-name').value.trim();
+      if (!name) { $('player-name').focus(); show('اكتب اسمك الأول عشان نجهز الطاولة.', 'error'); return null; }
+      localStorage.setItem('screw-player-name', name);
+      const { data: { session }, error } = await client.auth.getSession();
+      if (error) { show('تعذر الاتصال. جرّب تحديث الصفحة.', 'error'); return null; }
+      if (!session) {
+        const { error: signInError } = await client.auth.signInAnonymously();
+        if (signInError) {
+          show('تسجيل الدخول المجهول غير مفعّل في Supabase. فعّله من Authentication ثم جرّب تاني.', 'error');
+          return null;
+        }
+      }
+      return name;
+    }
+    async function refreshRoom() {
+      if (!activeRoom) return;
+      const { data, error } = await client.rpc('screw_room_info', { p_code: activeRoom });
+      if (error) { show('الغرفة اتقفلت أو حصل خطأ في الاتصال.', 'error'); clearInterval(refreshTimer); return; }
+      if (!data) return;
+      lastRoomData = data;
+      renderRoom(data);
+    }
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function cardFace(value) { return value === 11 ? 'عمياني' : value === 12 ? 'بص وبدّل' : value == null ? '?' : value; }
+    function targetSelect(players, includeSelf) {
+      const choices = players.filter(p => includeSelf || !p.is_me);
+      if (!choices.some(p => p.id === selectedTarget)) selectedTarget = choices[0]?.id || null;
+      return `<select id="target-player" class="game-select">${choices.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === selectedTarget ? 'selected' : ''}>${escapeHtml(p.name)}${p.is_me ? ' (أنت)' : ''}</option>`).join('')}</select>`;
+    }
+    function targetCardSelect(player, id='target-card') {
+      const size = Math.max(1, player?.hand_size || 4);
+      if (selectedTargetCard > size) selectedTargetCard = 1;
+      return `<select id="${id}" class="game-select">${Array.from({length:size},(_,i)=>`<option value="${i+1}" ${selectedTargetCard===i+1?'selected':''}>ورقة ${i+1}</option>`).join('')}</select>`;
+    }
+    function renderRoom(data) {
+      const room = $('room-live');
+      room.classList.add('visible');
+      const players = data.players || [];
+      const roster = players.map(p => {
+        const current = data.phase === 'playing' && p.seat === data.current_seat;
+        return `${current ? '▶ ' : ''}${escapeHtml(p.name)}${p.is_me ? ' (أنت)' : ''}${data.phase === 'finished' ? ` — ${p.score} نقطة` : ''}`;
+      }).join(' · ');
+      let html = `<h3>الغرفة ${escapeHtml(activeRoom)}</h3><div class="players-list">${players.length}/6 لاعبين: ${roster}</div>`;
+      if (data.phase === 'waiting') {
+        html += `<div class="game-info">${data.is_host ? 'ابدأوا لما يكون فيه لاعبين على الأقل.' : 'مستنيين صاحب الغرفة يبدأ الجولة.'}</div>`;
+        if (data.is_host) html += `<button type="button" class="btn primary" data-action="start" ${players.length < 2 ? 'disabled' : ''}>ابدأ الجولة</button>`;
+      } else if (data.phase === 'playing') {
+        html += `<div class="game-info">${data.last_round ? 'اتقال سكرو — دي آخر دورة!' : `الكارت المرمى: ${cardFace(data.discard_top == null ? null : Number(data.discard_top))}`} · الدور: ${escapeHtml(data.current_name || '—')}</div>`;
+        const me = players.find(p => p.is_me);
+        const hand = me?.hand || [];
+        html += `<div class="hand">${hand.map((card, i) => `<button type="button" class="playing-card ${card === null ? 'hidden' : ''} ${selectedCard === i + 1 ? 'selected' : ''}" data-card="${i + 1}" aria-label="الكارت ${i + 1}">${cardFace(card)}</button>`).join('')}</div>`;
+        if (privateNotice) html += `<div class="game-info"><strong>${escapeHtml(privateNotice)}</strong></div>`;
+        if (data.pending_card !== null && data.pending_card !== undefined) {
+          const drawn = Number(data.pending_card);
+          const powers = {
+            7: 'بص في ورقة من ورقك', 8: 'بص في ورقة من ورقك',
+            9: 'بص في ورقة لاعب تاني', 10: 'بص في ورقة لاعب تاني',
+            11: 'بدّل ورقة من غير ما تشوفها', 12: 'بص على ورقة وبعدين قرر تبدّلها'
+          };
+          html += `<div class="game-info">الكارت المسحوب: <strong>${cardFace(drawn)}</strong>${powers[drawn] ? ` — ${powers[drawn]}` : ''}</div>`;
+          if ([7,8].includes(drawn)) html += `<button type="button" class="btn secondary" data-action="peek-own" ${selectedCard===null?'disabled':''}>بص على الورقة المحددة</button>`;
+          if ([9,10].includes(drawn)) html += `${targetSelect(players,false)}${targetCardSelect(players.find(p=>p.id===selectedTarget))}<button type="button" class="btn secondary" data-action="peek-other">بص على ورقة اللاعب</button>`;
+          if (drawn === 11) html += `${targetSelect(players,false)}${targetCardSelect(players.find(p=>p.id===selectedTarget))}<button type="button" class="btn secondary" data-action="blind-swap" ${selectedCard===null?'disabled':''}>بدّل الورقة المحددة</button>`;
+          if (drawn === 12 && !data.q_peek_active) html += `${targetSelect(players,true)}${targetCardSelect(players.find(p=>p.id===selectedTarget))}<button type="button" class="btn secondary" data-action="q-peek">بص على الورقة</button>`;
+          if (drawn === 12 && data.q_peek_active) html += `<div class="game-info">بصيت على ورقة قيمتها <strong>${cardFace(data.q_revealed)}</strong>. لو عايز تبدّلها اختار ورقة من عندك.</div><button type="button" class="btn primary" data-action="q-swap" ${selectedCard===null?'disabled':''}>بدّلها بالورقة المحددة</button><button type="button" class="btn secondary" data-action="q-done">كمّل من غير تبديل</button>`;
+          html += `<button type="button" class="btn primary" data-action="swap" ${selectedCard === null ? 'disabled' : ''}>بدّل كارت من غير قدرة</button>
+            <button type="button" class="btn secondary" data-action="discard">ارمِ الكارت المسحوب</button>`;
+        } else if (data.my_turn) {
+          html += `<button type="button" class="btn primary" data-action="draw">اسحب كارت</button>
+            ${!data.last_round ? '<button type="button" class="btn secondary" data-action="call">سكرو!</button>' : ''}
+            <div class="game-info">بصرة: لو ورقة من عندك تطابق آخر ورقة مرمية، اختار رقمها هنا. ولو عايز ترمي ورقة تانية فوقها اختار رقمها كمان.</div>
+            <select id="basra-first" class="game-select">${hand.map((_,i)=>`<option value="${i+1}">ورقة ${i+1}</option>`).join('')}</select>
+            <select id="basra-extra" class="game-select"><option value="">من غير ورقة إضافية</option>${hand.map((_,i)=>`<option value="${i+1}">إضافة الورقة ${i+1}</option>`).join('')}</select>
+            <button type="button" class="btn secondary" data-action="basra">جرّب البصرة</button>`;
+        } else {
+          html += `<div class="game-info">استنى دورك — اللعب بيتحدّث تلقائيًا.</div>`;
+        }
+      } else if (data.phase === 'finished') {
+        html += `<div class="game-info">انتهت الجولة! أقل مجموع: <strong>${escapeHtml(data.winner || '—')}</strong>.</div>`;
+        html += players.map(p=>`<div class="game-info">${escapeHtml(p.name)}: ${(p.hand||[]).map(cardFace).join('، ')}</div>`).join('');
+      }
+      room.innerHTML = html;
+      show(`كود الغرفة: ${activeRoom} — ${players.length} لاعبين.`);
+    }
+    async function roomAction(action, args = {}) {
+      const functions = {
+        start: ['screw_start_game', {p_code: activeRoom}],
+        draw: ['screw_draw', {p_code: activeRoom}],
+        swap: ['screw_play', {p_code: activeRoom, p_index: selectedCard}],
+        discard: ['screw_play', {p_code: activeRoom, p_index: 0}],
+        call: ['screw_call', {p_code: activeRoom}]
+      };
+      if (action === 'peek-own' || action === 'peek-other' || action === 'blind-swap' || action === 'q-peek' || action === 'q-swap' || action === 'q-done') {
+        const mode = {'peek-own':'peek_own','peek-other':'peek_other','blind-swap':'swap','q-peek':'q_peek','q-swap':'q_swap','q-done':'q_done'}[action];
+        const params = {p_code:activeRoom,p_mode:mode,p_target:selectedTarget,p_own_index:selectedCard,p_target_index:selectedTargetCard,p_swap:action==='q-swap'};
+        const {data,error}=await client.rpc('screw_activate',params);
+        if(error){show(error.message,'error');return;}
+        if(action==='q-peek') privateNotice=`شفت الورقة: ${cardFace(data.revealed)}. قرر تبدّلها ولا لأ.`;
+        else if(action==='q-swap'||action==='q-done') {privateNotice=`استخدمت كارت Q؛ الورقة اللي بصيت عليها كانت ${cardFace(data.revealed)}.`;selectedCard=null;}
+        else if(action==='blind-swap') {privateNotice='بدّلت الورقتين من غير ما تشوف قيمتهم.';selectedCard=null;}
+        else {privateNotice=`الورقة اللي بصيت عليها: ${cardFace(data.revealed)}.`;selectedCard=null;}
+        await refreshRoom();return;
+      }
+      if (action === 'basra') {
+        const first=Number($('basra-first')?.value);
+        const extra=$('basra-extra')?.value;
+        const {data,error}=await client.rpc('screw_basra',{p_code:activeRoom,p_index:first,p_extra_index:extra?Number(extra):null});
+        if(error){show(error.message,'error');return;}
+        privateNotice=data.basra?(data.extra_correct?'بصرة مزدوجة صحيحة!':data.penalty!==null?'البصرة الأولى صح، لكن الإضافية غلط — سحبت كارت عقاب.':'بصرة صحيحة!'): `بصرة غلط — سحبت كارت عقاب ${cardFace(data.penalty)}.`;
+        await refreshRoom();return;
+      }
+      const [fn, params] = functions[action];
+      const {data, error} = await client.rpc(fn, params);
+      if (error) { show(error.message, 'error'); return; }
+      if (action === 'swap' || action === 'discard') { selectedCard = null; privateNotice=''; }
+      if (action === 'start') data && renderRoom(data);
+      await refreshRoom();
+    }
+    $('player-name').value = localStorage.getItem('screw-player-name') || '';
+    $('create-room').addEventListener('click', async () => {
+      if (!await getName()) return;
+      const { data, error } = await client.rpc('screw_create_room', { p_name: $('player-name').value.trim() });
+      if (error) { show(`ما قدرناش نعمل الغرفة: ${error.message}`, 'error'); return; }
+      activeRoom = data;
+      localStorage.setItem('screw-active-room', data);
+      $('room-code').value = data;
+      $('room-live').classList.add('visible');
+      clearInterval(refreshTimer);
+      await refreshRoom();
+      refreshTimer = setInterval(refreshRoom, 2500);
+    });
+    $('room-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!await getName()) return;
+      const code = $('room-code').value.trim().toUpperCase();
+      if (!code) { $('room-code').focus(); show('اكتب كود الغرفة اللي وصلك.', 'error'); return; }
+      const { data, error } = await client.rpc('screw_join_room', { p_code: code, p_name: $('player-name').value.trim() });
+      if (error) { show(`ما قدرناش ندخل الغرفة: ${error.message}`, 'error'); return; }
+      activeRoom = data;
+      localStorage.setItem('screw-active-room', data);
+      $('room-live').classList.add('visible');
+      clearInterval(refreshTimer);
+      await refreshRoom();
+      refreshTimer = setInterval(refreshRoom, 2500);
+    });
+    $('room-code').addEventListener('input', (event) => {
+      event.target.value = event.target.value.replace(/[^a-z0-9]/gi, '').toUpperCase();
+    });
+    $('room-live').addEventListener('click', async event => {
+      const card = event.target.closest('[data-card]');
+      if (card && lastRoomData?.phase === 'playing' && lastRoomData?.my_turn) {
+        selectedCard = Number(card.dataset.card);
+        renderRoom(lastRoomData);
+        return;
+      }
+      const action = event.target.closest('[data-action]')?.dataset.action;
+      if (action) await roomAction(action);
+    });
+    $('room-live').addEventListener('change', event => {
+      if(event.target.id==='target-player'){selectedTarget=event.target.value;selectedTargetCard=1;renderRoom(lastRoomData);}
+      if(event.target.id==='target-card')selectedTargetCard=Number(event.target.value);
+    });
+    const savedRoom = localStorage.getItem('screw-active-room');
+    if (savedRoom) {
+      activeRoom = savedRoom;
+      $('room-code').value = savedRoom;
+      $('room-live').classList.add('visible');
+      getName().then(async name => {
+        if (!name) return;
+        await refreshRoom();
+        refreshTimer = setInterval(refreshRoom, 2500);
+      });
+    }
+  </script>
+</body>
+</html>
