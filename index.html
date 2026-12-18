@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root{color-scheme:dark;--bg:#101812;--panel:#18231b;--muted:#a9b5a9;--lime:#c4f06a;--line:#2b392d}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 5%,#263c28 0,transparent 35%),var(--bg);color:#f5f5ed;font-family:Alexandria,Arial,sans-serif;min-height:100vh}
-    button,input{font:inherit}.wrap{width:min(1120px,92%);margin:auto}.nav{height:84px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+    :root{color-scheme:dark;--bg:#0b100d;--panel:#17211a;--muted:#a4b2a7;--lime:#c4f06a;--line:#2b392d;--felt:#174a31}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#28412d 0,transparent 48%),var(--bg);color:#f5f5ed;font-family:Alexandria,Arial,sans-serif;min-height:100vh}
+    button,input{font:inherit}.wrap{width:min(1180px,94%);margin:auto}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
     .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:21px}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--lime);color:#182316;font-size:23px;transform:rotate(-7deg)}
     .online{color:var(--muted);font-size:13px}.online i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lime);margin-left:8px;box-shadow:0 0 12px #c4f06a}
     main{display:grid;grid-template-columns:1fr .9fr;align-items:center;gap:70px;padding:72px 0 80px}.eyebrow{color:var(--lime);font-size:13px;font-weight:700;letter-spacing:.04em}
@@ -25,22 +25,51 @@
     input{width:100%;border:1px solid #344438;background:#101812;border-radius:12px;padding:14px 15px;color:white;outline:none;transition:.2s}
     input:focus{border-color:var(--lime);box-shadow:0 0 0 3px #c4f06a20}input::placeholder{color:#68756b}
     .actions{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:22px}
-    .btn{border:0;border-radius:12px;padding:14px 12px;font-weight:700;cursor:pointer;transition:transform .15s,filter .15s}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+    .btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;transition:transform .18s,filter .18s,background .18s}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
     .primary{background:var(--lime);color:#172115}.secondary{background:#26352a;color:#f5f5ed;border:1px solid #3a4b3c}
-    .divider{display:flex;align-items:center;gap:12px;color:#718071;font-size:12px;margin:22px 0}.divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
     .hint{font-size:12px;color:#849085;line-height:1.8;margin:17px 0 0}.message{display:none;margin-top:15px;border-radius:10px;padding:12px;font-size:13px;line-height:1.7}.message.show{display:block}.message.error{background:#612d2d;color:#ffe1df}.message.ok{background:#263c29;color:#dff8c7}
-    .room-live{display:none;margin-top:18px;padding:16px;border-radius:14px;background:#101812;border:1px solid var(--line);font-size:13px;line-height:1.8}
-    .room-live.visible{display:block}.room-live h3{margin:0 0 8px;font-size:16px}.room-live .btn{padding:10px;font-size:12px;margin:5px 4px 0 0}
-    .players-list{color:#bdc6bd;margin:8px 0 13px}.hand{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.playing-card{width:55px;height:76px;border-radius:9px;background:#e8e8d9;color:#182316;display:grid;place-items:center;font-size:21px;font-weight:800;border:2px solid #fff9;cursor:pointer}
-    .playing-card.hidden{background:repeating-linear-gradient(135deg,#28452e,#28452e 6px,#36583b 6px,#36583b 12px);color:#d9ebce;border-color:#638267}
-    .playing-card.selected{outline:3px solid var(--lime);transform:translateY(-3px)}.game-info{color:var(--muted);font-size:12px;margin:7px 0}
-    .game-select{border:1px solid #344438;background:#101812;border-radius:9px;padding:8px;color:#f5f5ed;margin:4px}
     footer{border-top:1px solid #ffffff12;padding:22px 0;color:#89958a;font-size:12px;display:flex;justify-content:space-between}
-    @media(max-width:760px){main{grid-template-columns:1fr;gap:16px;padding:48px 0}.visual{text-align:center}.intro{margin:auto}.cards{width:min(400px,100%);margin:30px auto 0;height:200px}.card{width:115px;height:165px;font-size:44px}.c1{right:9%}.c2{right:36%}.c3{right:63%}.panel{padding:24px}.online{font-size:11px}footer{gap:10px;flex-direction:column}}
+    .game-screen{display:none;padding:20px 0 42px;animation:screen-in .45s both}.game-screen.visible{display:block}.wrap.in-room>main,.wrap.in-room>footer{display:none}
+    .game-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.room-title{font-size:20px;font-weight:800}.room-tools{display:flex;align-items:center;gap:9px}.room-code{font-size:12px;color:var(--muted);background:#ffffff0a;border:1px solid #ffffff17;border-radius:99px;padding:8px 13px}
+    .table-shell{min-height:500px;padding:22px;border-radius:30px;background:radial-gradient(ellipse,#24613d 0,#16472f 58%,#103723 100%);border:8px solid #38251b;box-shadow:0 15px 0 #211710,0 28px 70px #0008,inset 0 0 0 2px #ffffff18;position:relative;overflow:hidden}
+    .table-shell:before{content:"";position:absolute;inset:11px;border:1px solid #ffffff20;border-radius:22px;pointer-events:none}
+    .seats{position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;gap:14px;min-height:112px}
+    .seat{min-width:138px;max-width:220px;text-align:center;padding:10px 12px 12px;border:1px solid #ffffff20;background:#06170e55;border-radius:18px;transition:.25s}
+    .seat.me{border-color:#c4f06a88;background:#0b1e12a8}.seat.current{box-shadow:0 0 0 2px var(--lime),0 0 24px #c4f06a45;transform:translateY(-3px)}
+    .seat-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:9px}.seat-sub{font-size:10px;color:#d2e3d2;margin-inline-start:5px}
+    .seat-cards{display:flex;justify-content:center;gap:5px;min-height:55px}.mini-card{width:31px;height:48px;border-radius:6px;border:1px solid #a0c49c88;background:repeating-linear-gradient(135deg,#275b3b,#275b3b 5px,#19442d 5px,#19442d 10px);box-shadow:0 4px 7px #0004;position:relative;animation:deal-in .38s both;animation-delay:calc(var(--i)*65ms)}
+    .mini-card:after{content:"♠";position:absolute;inset:0;display:grid;place-items:center;color:#c4f06a;font-size:16px}.mini-card.revealed{background:linear-gradient(145deg,#fffdf2,#dfdfd1);color:#19251b;font-size:16px;font-weight:800}.mini-card.revealed:after{content:attr(data-face);color:inherit;font-size:14px}
+    .empty-seat{opacity:.5;border-style:dashed}.empty-seat .seat-cards{display:none}.empty-seat .seat-name{color:#d8e3d8}
+    .table-center{position:relative;z-index:1;min-height:232px;display:flex;justify-content:center;align-items:center;gap:clamp(24px,8vw,100px);padding:18px 0}
+    .pile-wrap{display:grid;justify-items:center;gap:8px;color:#d7e5d7;font-size:11px;font-weight:700}.pile{width:76px;height:108px;border-radius:12px;display:grid;place-items:center;position:relative;transition:transform .2s,box-shadow .2s;touch-action:none}
+    .deck-pile{border:1px solid #a0c49c88;background:repeating-linear-gradient(135deg,#275b3b,#275b3b 7px,#19442d 7px,#19442d 14px);box-shadow:5px 5px 0 #0d3020,9px 9px 0 #0a281a,0 14px 28px #0005;cursor:pointer}
+    .deck-pile:after{content:"♠";font-size:32px;color:var(--lime);text-shadow:0 2px 12px #0008}.deck-pile.ready{animation:deck-pulse 1s infinite alternate}
+    .discard-pile{border:2px dashed #d7e5d788;background:#0d261a66;color:#dbe9dc}.discard-pile.has-card{border:0;background:linear-gradient(145deg,#fffdf2,#e2e2d4);color:#172319;box-shadow:0 8px 18px #0005}
+    .discard-pile .pile-value{font-size:32px;font-weight:800}.discard-pile.has-card .pile-value{animation:card-pop .35s both}.discard-pile .pile-suit{font-size:15px;color:#506b50}.discard-pile.drop-target,.drawn-slot.drop-target{transform:scale(1.08);box-shadow:0 0 0 3px var(--lime),0 0 25px #c4f06a80}
+    .drawn-slot{width:86px;height:120px;border:1px dashed #ffffff45;border-radius:14px;display:grid;place-items:center;transition:.2s}
+    .drawn-card{width:76px;height:108px;border-radius:12px;background:linear-gradient(145deg,#fffdf2,#e3e1d2);color:#172319;box-shadow:0 9px 20px #0006;display:grid;place-items:center;font-size:30px;font-weight:800;animation:card-pop .35s both;touch-action:none;cursor:grab}
+    .drawn-card.empty{background:#ffffff0a;color:#d7e5d7;border:1px dashed #ffffff45;font-size:11px;text-align:center;padding:6px}
+    .table-hint{position:absolute;bottom:0;left:50%;transform:translateX(-50%);color:#ffffffa8;font-size:11px;white-space:nowrap}
+    .my-area{position:relative;z-index:1;text-align:center;padding-top:10px}.my-label{font-size:13px;font-weight:800;margin-bottom:10px;color:#eff9ec}
+    .my-hand{display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,2vw,16px);min-height:136px;perspective:900px}
+    .playing-card{width:clamp(59px,9vw,82px);height:clamp(91px,13vw,120px);border:0;padding:0;background:transparent;position:relative;perspective:800px;cursor:grab;touch-action:none;animation:deal-in .38s both;animation-delay:calc(var(--i)*80ms);transition:transform .18s,filter .18s}
+    .playing-card:active{cursor:grabbing}.playing-card.selected{transform:translateY(-13px) rotate(-2deg);filter:drop-shadow(0 9px 9px #0008)}.playing-card.is-dragging{opacity:.35;transform:scale(.92)}
+    .card-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}.playing-card.is-hidden .card-inner{transform:rotateY(180deg)}
+    .card-face{position:absolute;inset:0;border-radius:12px;display:grid;place-items:center;backface-visibility:hidden;box-shadow:0 8px 16px #0006;font-size:27px;font-weight:800}
+    .card-front{background:linear-gradient(145deg,#fffdf2,#dfdfd1);color:#19251b;border:2px solid #ffffffc9}.card-front.red{color:#bd3b38}
+    .card-back{transform:rotateY(180deg);color:var(--lime);border:1px solid #a7c79f;background:repeating-linear-gradient(135deg,#275b3b,#275b3b 7px,#19442d 7px,#19442d 14px)}
+    .card-back:after{content:"♠";width:34px;height:34px;border:1px solid #c4f06a77;border-radius:50%;display:grid;place-items:center;font-size:18px}
+    .reveal-note{color:#f4ffd8;font-size:12px;margin:10px 0;animation:pulse 1s infinite alternate}.game-panel{margin-top:18px;padding:18px 20px;border:1px solid #ffffff12;background:#121a14;border-radius:20px}
+    .game-status{min-height:24px;color:#d8e2d8;font-size:13px;margin-bottom:10px}.game-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.game-actions .btn{font-size:12px;padding:10px 14px}
+    .game-info{color:var(--muted);font-size:12px;margin:7px 0}.game-select{border:1px solid #344438;background:#101812;border-radius:9px;padding:8px;color:#f5f5ed;margin:4px}
+    .waiting-title{font-size:16px;font-weight:800;margin-bottom:6px}.waiting-copy{color:#d0dfd0;font-size:12px;margin-bottom:12px}.game-message{margin-top:10px}
+    @keyframes screen-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes deal-in{from{opacity:0;transform:translateY(24px) rotateY(90deg) scale(.8)}to{opacity:1;transform:translateY(0) rotateY(0) scale(1)}}@keyframes card-pop{from{opacity:0;transform:translateY(-18px) rotate(7deg) scale(.85)}to{opacity:1;transform:none}}@keyframes pulse{from{opacity:.6}to{opacity:1}}@keyframes deck-pulse{from{filter:brightness(1);transform:translateY(0)}to{filter:brightness(1.22);transform:translateY(-4px)}}
+    @media(max-width:700px){.nav{height:64px}.online{font-size:10px}.game-screen{padding-top:12px}.game-top{align-items:flex-start}.room-title{font-size:16px}.room-tools{gap:5px}.room-code{font-size:10px;padding:7px 9px}.table-shell{min-height:430px;padding:14px 8px;border-width:5px;border-radius:23px}.seats{gap:6px;min-height:95px}.seat{min-width:96px;padding:8px 7px}.seat-name{font-size:11px}.mini-card{width:24px;height:38px}.table-center{min-height:198px;gap:20px}.pile{width:62px;height:90px}.drawn-slot{width:70px;height:104px}.drawn-card{width:62px;height:90px}.table-hint{font-size:9px}.my-hand{min-height:112px;gap:5px}.playing-card{width:clamp(52px,15vw,68px);height:clamp(80px,23vw,102px)}.card-face{font-size:23px}.game-panel{padding:14px}.actions{grid-template-columns:1fr}.wrap.in-room{width:96%}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="wrap" id="wrap">
     <header class="nav">
       <div class="brand"><span class="brand-mark">♠</span><span>سكرو</span></div>
       <div class="online"><i></i>اللعب مع أصحابك، من أي مكان</div>
@@ -73,11 +102,13 @@
             <button class="btn secondary" type="submit">ادخل الغرفة ←</button>
           </div>
           <div id="message" class="message" role="status"></div>
-          <section id="room-live" class="room-live" aria-live="polite"></section>
           <p class="hint">الغرفة الخاصة بتجمعكم بكود واحد. خلي الكود مع أصحابك وبس.</p>
         </form>
       </section>
     </main>
+    <section id="game-screen" class="game-screen" aria-live="polite">
+      <div id="game-content"></div>
+    </section>
     <footer><span>سكرو — لعبة ورق للأصحاب</span><span>اتفقوا على القواعد قبل ما تبدأوا!</span></footer>
   </div>
   <script>
@@ -98,9 +129,22 @@
     let basraExtra = '';
     let privateNotice = '';
     let lastRoomData = null;
+    let initialRevealUntil = 0;
+    let revealTimer = null;
+    let lastRenderKey = '';
+    let suppressCardClick = false;
     function show(text, kind='ok') {
       message.textContent = text;
       message.className = `message show ${kind}`;
+      const gameMessage = $('game-message');
+      if (gameMessage) {
+        gameMessage.textContent = text;
+        gameMessage.className = `message show game-message ${kind}`;
+      }
+    }
+    function enterGameScreen() {
+      $('wrap').classList.add('in-room');
+      $('game-screen').classList.add('visible');
     }
     async function getName() {
       const name = $('player-name').value.trim();
@@ -140,54 +184,115 @@
       return `<select id="${id}" class="game-select">${Array.from({length:size},(_,i)=>`<option value="${i+1}" ${selectedTargetCard===i+1?'selected':''}>ورقة ${i+1}</option>`).join('')}</select>`;
     }
     function renderRoom(data) {
-      const room = $('room-live');
-      room.classList.add('visible');
       const players = data.players || [];
-      const roster = players.map(p => {
+      const phaseKey = `screw-phase-${activeRoom}`;
+      const seenKey = `screw-reveal-seen-${activeRoom}`;
+      const previousPhase = localStorage.getItem(phaseKey);
+      if (data.phase === 'playing' && previousPhase === 'waiting' && !localStorage.getItem(seenKey)) {
+        initialRevealUntil = Date.now() + 6000;
+        localStorage.setItem(seenKey, '1');
+        clearTimeout(revealTimer);
+        revealTimer = setTimeout(() => {
+          initialRevealUntil = 0;
+          lastRenderKey = '';
+          if (lastRoomData) renderRoom(lastRoomData);
+        }, 6100);
+      }
+      localStorage.setItem(phaseKey, data.phase);
+      const showInitialCards = data.phase === 'playing' && Date.now() < initialRevealUntil;
+      const renderKey = JSON.stringify([data, selectedCard, selectedTarget, selectedTargetCard, privateNotice, showInitialCards]);
+      if (renderKey === lastRenderKey) return;
+      lastRenderKey = renderKey;
+
+      const me = players.find(p => p.is_me);
+      const pending = data.pending_card !== null && data.pending_card !== undefined;
+      let seats = players.filter(p => !p.is_me).map(p => {
         const current = data.phase === 'playing' && p.seat === data.current_seat;
-        return `${current ? '▶ ' : ''}${escapeHtml(p.name)}${p.is_me ? ' (أنت)' : ''}${data.phase === 'finished' ? ` — ${p.score} نقطة` : ''}`;
-      }).join(' · ');
-      let html = `<h3>الغرفة ${escapeHtml(activeRoom)}</h3><div class="players-list">${players.length}/6 لاعبين: ${roster}</div>`;
+        const revealedHand = data.phase === 'finished' && Array.isArray(p.hand);
+        return `<div class="seat ${current ? 'current' : ''}">
+          <div class="seat-name">${current ? '▶ ' : ''}${escapeHtml(p.name)}${data.phase === 'finished' ? `<span class="seat-sub">${p.score ?? 0} نقطة</span>` : ''}</div>
+          <div class="seat-cards" aria-label="ورق ${escapeHtml(p.name)}">${Array.from({length:Math.min(Number(p.hand_size)||4,4)},(_,i)=>revealedHand?`<span class="mini-card revealed" data-face="${escapeHtml(cardFace(p.hand[i]))}" style="--i:${i}"></span>`:`<span class="mini-card" style="--i:${i}" aria-hidden="true"></span>`).join('')}</div>
+        </div>`;
+      }).join('');
       if (data.phase === 'waiting') {
-        html += `<div class="game-info">${data.is_host ? 'ابدأوا لما يكون فيه لاعبين على الأقل.' : 'مستنيين صاحب الغرفة يبدأ الجولة.'}</div>`;
-        if (data.is_host) html += `<button type="button" class="btn primary" data-action="start" ${players.length < 2 ? 'disabled' : ''}>ابدأ الجولة</button>`;
+        for (let i=players.length;i<6;i++) seats += `<div class="seat empty-seat"><div class="seat-name">بانتظار لاعب</div></div>`;
+      }
+      const topCard = data.discard_top == null ? null : Number(data.discard_top);
+      const myHand = (me?.hand || []).map((card,i) => {
+        const shown = (showInitialCards || data.phase === 'finished') && card !== null;
+        const hidden = !shown;
+        const red = [1,3,5,7,9,11].includes(Number(card));
+        return `<button type="button" class="playing-card ${hidden?'is-hidden':''} ${selectedCard===i+1?'selected':''} ${data.my_turn && data.phase==='playing'?'draggable':''}" data-card="${i+1}" draggable="false" style="--i:${i}" aria-label="ورقتك رقم ${i+1}${shown?`: ${cardFace(card)}`:''}">
+          <span class="card-inner"><span class="card-face card-front ${red?'red':''}">${shown?cardFace(card):''}</span><span class="card-face card-back"></span></span>
+        </button>`;
+      }).join('');
+      let status = data.phase === 'waiting'
+        ? `<div class="waiting-title">الطاولة جاهزة؟</div><div class="waiting-copy">${players.length}/6 لاعبين — شارك كود الغرفة عشان أصحابك يدخلوا.</div>`
+        : data.phase === 'playing'
+          ? `<strong>${data.last_round ? 'آخر دورة بعد نداء سكرو' : 'اللعبة شغالة'}</strong> · الدور على <strong>${escapeHtml(data.current_name || '—')}</strong>${data.my_turn?' — دورك!':''}`
+          : `<strong>انتهت الجولة</strong> · أقل مجموع: ${escapeHtml(data.winner || '—')}`;
+      let controls = '';
+      if (data.phase === 'waiting') {
+        controls = data.is_host
+          ? `<button type="button" class="btn primary" data-action="start" ${players.length < 2 ? 'disabled' : ''}>ابدأ الجولة</button>`
+          : `<span class="game-info">مستنيين صاحب الغرفة يبدأ الجولة.</span>`;
       } else if (data.phase === 'playing') {
-        html += `<div class="game-info">${data.last_round ? 'اتقال سكرو — دي آخر دورة!' : `الكارت المرمى: ${cardFace(data.discard_top == null ? null : Number(data.discard_top))}`} · الدور: ${escapeHtml(data.current_name || '—')}</div>`;
-        const me = players.find(p => p.is_me);
         const hand = me?.hand || [];
-        html += `<div class="hand">${hand.map((card, i) => `<button type="button" class="playing-card ${card === null ? 'hidden' : ''} ${selectedCard === i + 1 ? 'selected' : ''}" data-card="${i + 1}" aria-label="الكارت ${i + 1}">${cardFace(card)}</button>`).join('')}</div>`;
-        if (privateNotice) html += `<div class="game-info"><strong>${escapeHtml(privateNotice)}</strong></div>`;
-        if (data.pending_card !== null && data.pending_card !== undefined) {
+        if (pending) {
           const drawn = Number(data.pending_card);
           const powers = {
             7: 'بص في ورقة من ورقك', 8: 'بص في ورقة من ورقك',
             9: 'بص في ورقة لاعب تاني', 10: 'بص في ورقة لاعب تاني',
             11: 'بدّل ورقة من غير ما تشوفها', 12: 'بص على ورقة وبعدين قرر تبدّلها'
           };
-          html += `<div class="game-info">الكارت المسحوب: <strong>${cardFace(drawn)}</strong>${powers[drawn] ? ` — ${powers[drawn]}` : ''}</div>`;
-          if ([7,8].includes(drawn)) html += `<button type="button" class="btn secondary" data-action="peek-own" ${selectedCard===null?'disabled':''}>بص على الورقة المحددة</button>`;
-          if ([9,10].includes(drawn)) html += `${targetSelect(players,false)}${targetCardSelect(players.find(p=>p.id===selectedTarget))}<button type="button" class="btn secondary" data-action="peek-other">بص على ورقة اللاعب</button>`;
-          if (drawn === 11) html += `${targetSelect(players,false)}${targetCardSelect(players.find(p=>p.id===selectedTarget))}<button type="button" class="btn secondary" data-action="blind-swap" ${selectedCard===null?'disabled':''}>بدّل الورقة المحددة</button>`;
-          if (drawn === 12 && !data.q_peek_active) html += `${targetSelect(players,true)}${targetCardSelect(players.find(p=>p.id===selectedTarget))}<button type="button" class="btn secondary" data-action="q-peek">بص على الورقة</button>`;
-          if (drawn === 12 && data.q_peek_active) html += `<div class="game-info">بصيت على ورقة قيمتها <strong>${cardFace(data.q_revealed)}</strong>. لو عايز تبدّلها اختار ورقة من عندك.</div><button type="button" class="btn primary" data-action="q-swap" ${selectedCard===null?'disabled':''}>بدّلها بالورقة المحددة</button><button type="button" class="btn secondary" data-action="q-done">كمّل من غير تبديل</button>`;
-          html += `<button type="button" class="btn primary" data-action="swap" ${selectedCard === null ? 'disabled' : ''}>بدّل كارت من غير قدرة</button>
-            <button type="button" class="btn secondary" data-action="discard">ارمِ الكارت المسحوب</button>`;
+          if ([7,8].includes(drawn)) controls += `<button type="button" class="btn secondary" data-action="peek-own" ${selectedCard===null?'disabled':''}>بص على ورقتي</button>`;
+          if ([9,10].includes(drawn)) controls += `${targetSelect(players,false)}${targetCardSelect(players.find(p=>p.id===selectedTarget))}<button type="button" class="btn secondary" data-action="peek-other">بص على ورقة لاعب</button>`;
+          if (drawn === 11) controls += `${targetSelect(players,false)}${targetCardSelect(players.find(p=>p.id===selectedTarget))}<button type="button" class="btn secondary" data-action="blind-swap" ${selectedCard===null?'disabled':''}>بدّل عمياني</button>`;
+          if (drawn === 12 && !data.q_peek_active) controls += `${targetSelect(players,true)}${targetCardSelect(players.find(p=>p.id===selectedTarget))}<button type="button" class="btn secondary" data-action="q-peek">بص على ورقة</button>`;
+          if (drawn === 12 && data.q_peek_active) controls += `<span class="game-info">الورقة اللي بصيت عليها: <strong>${cardFace(data.q_revealed)}</strong></span><button type="button" class="btn primary" data-action="q-swap" ${selectedCard===null?'disabled':''}>بدّلها بالورقة المحددة</button><button type="button" class="btn secondary" data-action="q-done">كمّل من غير تبديل</button>`;
+          controls += `<button type="button" class="btn primary" data-action="swap" ${selectedCard === null ? 'disabled' : ''}>بدّل الورقة المحددة</button>
+            <button type="button" class="btn secondary" data-action="discard">ارمِ الورقة المسحوبة</button>
+            <span class="game-info">${powers[drawn] || 'اختار تبدّل أو ترمي الورقة.'}</span>`;
         } else if (data.my_turn) {
-          html += `<button type="button" class="btn primary" data-action="draw">اسحب كارت</button>
+          controls = `<button type="button" class="btn primary" data-action="draw">اسحب ورقة من الرزمة</button>
             ${!data.last_round ? '<button type="button" class="btn secondary" data-action="call">سكرو!</button>' : ''}
-            <div class="game-info">بصرة: لو ورقة من عندك تطابق آخر ورقة مرمية، اختار رقمها هنا. ولو عايز ترمي ورقة تانية فوقها اختار رقمها كمان.</div>
+            <span class="game-info">أو اختار ورقة من يدك وجرب البصرة على الورقة المرمية.</span>
             <select id="basra-first" class="game-select">${hand.map((_,i)=>`<option value="${i+1}">ورقة ${i+1}</option>`).join('')}</select>
             <select id="basra-extra" class="game-select"><option value="">من غير ورقة إضافية</option>${hand.map((_,i)=>`<option value="${i+1}">إضافة الورقة ${i+1}</option>`).join('')}</select>
             <button type="button" class="btn secondary" data-action="basra">جرّب البصرة</button>`;
         } else {
-          html += `<div class="game-info">استنى دورك — اللعب بيتحدّث تلقائيًا.</div>`;
+          controls = `<span class="game-info">استنى دورك — اللعب بيتحدّث تلقائيًا.</span>`;
         }
       } else if (data.phase === 'finished') {
-        html += `<div class="game-info">انتهت الجولة! أقل مجموع: <strong>${escapeHtml(data.winner || '—')}</strong>.</div>`;
-        html += players.map(p=>`<div class="game-info">${escapeHtml(p.name)}: ${(p.hand||[]).map(cardFace).join('، ')}</div>`).join('');
+        controls = players.map(p=>`<span class="game-info">${escapeHtml(p.name)}: ${(p.hand||[]).map(cardFace).join('، ')}</span>`).join('');
       }
-      room.innerHTML = html;
-      show(`كود الغرفة: ${activeRoom} — ${players.length} لاعبين.`);
+      const ownTurn = data.phase === 'playing' && data.my_turn && !pending;
+      $('game-content').innerHTML = `
+        <div class="game-top">
+          <div><div class="room-title">طاولة سكرو</div><div class="game-info">${escapeHtml(activeRoom)} · ${players.length}/6 لاعبين</div></div>
+          <div class="room-tools"><span class="room-code">كود الغرفة: <strong>${escapeHtml(activeRoom)}</strong></span><button class="btn secondary" type="button" data-action="copy-code">نسخ الكود</button></div>
+        </div>
+        <div class="table-shell">
+          <div class="seats">${seats}</div>
+          <div class="table-center">
+            <div class="pile-wrap"><div class="pile deck-pile ${ownTurn?'ready':''}" data-action="${ownTurn?'draw':''}" role="button" aria-label="اسحب ورقة" title="${ownTurn?'اسحب ورقة':'رزمة السحب'}"></div><span>رزمة السحب</span></div>
+            <div class="pile-wrap"><div class="drawn-slot" data-drop="drawn-slot" role="region" aria-label="مكان تبديل الورقة">${pending?`<button type="button" class="drawn-card" data-drawn-card draggable="false" aria-label="الورقة المسحوبة">${cardFace(data.pending_card)}</button>`:`<div class="drawn-card empty">الورقة<br>المسحوبة</div>`}</div><span>${pending?'اسحبها للرمي أو بدّلها':'مكان الورقة الجديدة'}</span></div>
+            <div class="pile-wrap"><div class="pile ${topCard===null?'discard-pile':'discard-pile has-card'}" data-drop="discard-pile" role="region" aria-label="آخر ورقة مرمية">${topCard===null?'':`<span class="pile-value ${[1,3,5,7,9,11].includes(topCard)?'red':''}">${cardFace(topCard)}</span><span class="pile-suit">♠</span>`}</div><span>آخر ورقة على الأرض</span></div>
+            <div class="table-hint">اسحب ورقتك فوق الورقة المسحوبة لتبديلها</div>
+          </div>
+          <div class="my-area">
+            <div class="my-label">${escapeHtml(me?.name || 'أنت')} · ورقك</div>
+            <div class="my-hand">${myHand}</div>
+            ${showInitialCards?'<div class="reveal-note">احفظ ورقتك… هتتقلب بعد لحظات</div>':''}
+          </div>
+        </div>
+        <section class="game-panel">
+          <div class="game-status">${status}${privateNotice?`<div class="game-info">${escapeHtml(privateNotice)}</div>`:''}</div>
+          <div class="game-actions">${controls}</div>
+          <div id="game-message" class="message game-message"></div>
+        </section>`;
+      $('game-screen').classList.add('visible');
+      $('wrap').classList.add('in-room');
     }
     async function roomAction(action, args = {}) {
       const functions = {
@@ -231,7 +336,8 @@
       activeRoom = data;
       localStorage.setItem('screw-active-room', data);
       $('room-code').value = data;
-      $('room-live').classList.add('visible');
+      lastRenderKey = '';
+      enterGameScreen();
       clearInterval(refreshTimer);
       await refreshRoom();
       refreshTimer = setInterval(refreshRoom, 2500);
@@ -245,7 +351,8 @@
       if (error) { show(`ما قدرناش ندخل الغرفة: ${error.message}`, 'error'); return; }
       activeRoom = data;
       localStorage.setItem('screw-active-room', data);
-      $('room-live').classList.add('visible');
+      lastRenderKey = '';
+      enterGameScreen();
       clearInterval(refreshTimer);
       await refreshRoom();
       refreshTimer = setInterval(refreshRoom, 2500);
@@ -253,25 +360,104 @@
     $('room-code').addEventListener('input', (event) => {
       event.target.value = event.target.value.replace(/[^a-z0-9]/gi, '').toUpperCase();
     });
-    $('room-live').addEventListener('click', async event => {
+    const gameScreen = $('game-screen');
+    let draggedHandIndex = null;
+    let draggedDrawnCard = false;
+    let touchDrag = null;
+    async function handleDrop(target) {
+      if (!target || !lastRoomData?.my_turn || lastRoomData.phase !== 'playing') return;
+      if (target === 'drawn-slot' && draggedHandIndex && lastRoomData.pending_card !== null) {
+        selectedCard = draggedHandIndex;
+        await roomAction('swap');
+      } else if (target === 'discard-pile' && draggedDrawnCard && lastRoomData.pending_card !== null) {
+        await roomAction('discard');
+      } else if (target === 'discard-pile' && draggedHandIndex && lastRoomData.pending_card == null) {
+        const first = $('basra-first');
+        if (first) first.value = String(draggedHandIndex);
+        await roomAction('basra');
+      }
+      draggedHandIndex = null;
+      draggedDrawnCard = false;
+      gameScreen.querySelectorAll('.drop-target').forEach(el => el.classList.remove('drop-target'));
+    }
+    gameScreen.addEventListener('click', async event => {
+      if (suppressCardClick) { suppressCardClick = false; return; }
+      if (event.target.closest('[data-action="copy-code"]')) {
+        try {
+          await navigator.clipboard.writeText(activeRoom);
+          show('اتنسخ كود الغرفة — ابعته لأصحابك.');
+        } catch { show(`كود الغرفة: ${activeRoom}`); }
+        return;
+      }
       const card = event.target.closest('[data-card]');
       if (card && lastRoomData?.phase === 'playing' && lastRoomData?.my_turn) {
         selectedCard = Number(card.dataset.card);
         renderRoom(lastRoomData);
         return;
       }
+      const dropTarget = event.target.closest('[data-drop]')?.dataset.drop;
+      if (dropTarget === 'drawn-slot' && selectedCard && lastRoomData?.pending_card != null && lastRoomData?.my_turn) {
+        roomAction('swap');
+        return;
+      }
+      if (dropTarget === 'discard-pile' && lastRoomData?.my_turn) {
+        if (lastRoomData.pending_card != null) roomAction('discard');
+        else if (selectedCard) {
+          const first = $('basra-first');
+          if (first) first.value = String(selectedCard);
+          roomAction('basra');
+        }
+        return;
+      }
       const action = event.target.closest('[data-action]')?.dataset.action;
       if (action) await roomAction(action);
     });
-    $('room-live').addEventListener('change', event => {
+    gameScreen.addEventListener('change', event => {
       if(event.target.id==='target-player'){selectedTarget=event.target.value;selectedTargetCard=1;renderRoom(lastRoomData);}
       if(event.target.id==='target-card')selectedTargetCard=Number(event.target.value);
+    });
+    gameScreen.addEventListener('pointerdown', event => {
+      const card = event.target.closest('[data-card]');
+      const drawn = event.target.closest('[data-drawn-card]');
+      if ((!card && !drawn) || event.button > 0 || !lastRoomData?.my_turn) return;
+      touchDrag = { id:event.pointerId, index:card?Number(card.dataset.card):null, drawn:!!drawn, startX:event.clientX, startY:event.clientY, moved:false, card:card||drawn };
+      touchDrag.card.setPointerCapture(event.pointerId);
+    });
+    gameScreen.addEventListener('pointermove', event => {
+      if (!touchDrag || touchDrag.id !== event.pointerId) return;
+      const dx = event.clientX-touchDrag.startX, dy = event.clientY-touchDrag.startY;
+      if (Math.hypot(dx,dy) > 12) {
+        touchDrag.moved = true;
+        touchDrag.card.classList.add('is-dragging');
+        const target = document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-drop]');
+        gameScreen.querySelectorAll('.drop-target').forEach(el=>el.classList.toggle('drop-target',el===target));
+      }
+    });
+    gameScreen.addEventListener('pointerup', async event => {
+      if (!touchDrag || touchDrag.id !== event.pointerId) return;
+      const drag = touchDrag;
+      touchDrag = null;
+      drag.card.classList.remove('is-dragging');
+      if (!drag.moved) return;
+      event.preventDefault();
+      suppressCardClick = true;
+      draggedHandIndex = drag.index;
+      draggedDrawnCard = drag.drawn;
+      const target = document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-drop]');
+      await handleDrop(target?.dataset.drop);
+      setTimeout(()=>{suppressCardClick=false;},0);
+    });
+    gameScreen.addEventListener('pointercancel', () => {
+      touchDrag?.card.classList.remove('is-dragging');
+      touchDrag = null;
+      draggedHandIndex = null;
+      gameScreen.querySelectorAll('.drop-target').forEach(el=>el.classList.remove('drop-target'));
     });
     const savedRoom = localStorage.getItem('screw-active-room');
     if (savedRoom) {
       activeRoom = savedRoom;
       $('room-code').value = savedRoom;
-      $('room-live').classList.add('visible');
+      enterGameScreen();
       getName().then(async name => {
         if (!name) return;
         await refreshRoom();
