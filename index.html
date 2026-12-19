@@ -218,6 +218,7 @@
     let revealTimer = null;
     let lastRenderKey = '';
     let lastTurnKey = '';
+    let prevRoomData = null;
     let suppressCardClick = false;
     let powerStaged = false;
     function show(text, kind='ok') {
@@ -253,6 +254,7 @@
       const { data, error } = await client.rpc('screw_room_info', { p_code: activeRoom });
       if (error) { show('الغرفة اتقفلت أو حصل خطأ في الاتصال.', 'error'); clearInterval(refreshTimer); return; }
       if (!data) return;
+      prevRoomData = lastRoomData;
       lastRoomData = data;
       renderRoom(data);
     }
@@ -309,7 +311,7 @@
       aiTimer=setTimeout(()=>localAITurn(),850);
     }
     function localRefresh() {
-      lastRoomData=localSnapshot();renderRoom(lastRoomData);scheduleLocalAI();
+      prevRoomData=lastRoomData;lastRoomData=localSnapshot();renderRoom(lastRoomData);scheduleLocalAI();
     }
     function localAITurn() {
       const g=localGame;if(!localMode||g.phase!=='playing'||g.current===0)return;
@@ -498,6 +500,7 @@
       const boardKey = JSON.stringify([boardData, selectedCard, selectedTarget, selectedTargetCard, privateNotice, showInitialCards, powerStaged]);
       if (boardKey === lastRenderKey) {
         if (turnKey !== lastTurnKey) { lastTurnKey = turnKey; patchTurnUI(data); }
+        animateOpponentMoves(prevRoomData, data);
         flushFlights();
         return;
       }
@@ -561,6 +564,7 @@
         </div>
         `;
       paintTurnClock();
+      animateOpponentMoves(prevRoomData, data);
       flushFlights();
       $('game-screen').classList.add('visible');
       $('wrap').classList.add('in-room');
@@ -599,6 +603,18 @@
         } else if (action === 'basra' && selectedCard) {
           addFlight(handSel(selectedCard), '.discard-pile', '?', true);
         }
+      }
+      function animateOpponentMoves(prev, data) {
+        if (!prev || prev.phase !== 'playing' || data.phase !== 'playing') return;
+        const prevSeat = prev.current_seat, nextSeat = data.current_seat;
+        if (prevSeat == null || prevSeat === nextSeat) return;
+        const mySeat = data.my_seat ?? data.players.find(p => p.is_me)?.seat;
+        if (prevSeat === mySeat) return; // my own action is animated by prepareFlights
+        const seatSel = `[data-seat="${prevSeat}"] .opponent-card`;
+        const deckDelta = (Number(prev.deck_count) || 0) - (Number(data.deck_count) || 0);
+        const discardChanged = prev.discard_top !== data.discard_top;
+        if (deckDelta > 0) addFlight('.deck-stack', seatSel, '?', false);
+        if (discardChanged) addFlight(seatSel, '.discard-pile', cardRank(data.discard_top), true, deckDelta > 0 ? 130 : 0);
       }
       function flushFlights() {
         const list = pendingFlights;
