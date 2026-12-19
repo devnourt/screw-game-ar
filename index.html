@@ -31,17 +31,20 @@
     footer{border-top:1px solid #ffffff12;padding:22px 0;color:#89958a;font-size:12px;display:flex;justify-content:space-between}
     .game-screen{display:none;padding:20px 0 42px;animation:screen-in .45s both}.game-screen.visible{display:block}.wrap.in-room>main,.wrap.in-room>footer{display:none}
     .game-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.room-title{font-size:20px;font-weight:800}.room-tools{display:flex;align-items:center;gap:9px}.room-code{font-size:12px;color:var(--muted);background:#ffffff0a;border:1px solid #ffffff17;border-radius:99px;padding:8px 13px}
-    .table-shell{min-height:500px;padding:22px;border-radius:30px;background:radial-gradient(ellipse,#24613d 0,#16472f 58%,#103723 100%);border:8px solid #38251b;box-shadow:0 15px 0 #211710,0 28px 70px #0008,inset 0 0 0 2px #ffffff18;position:relative;overflow:hidden}
+    .table-shell{min-height:640px;padding:22px;border-radius:30px;background:radial-gradient(ellipse,#24613d 0,#16472f 58%,#103723 100%);border:8px solid #38251b;box-shadow:0 15px 0 #211710,0 28px 70px #0008,inset 0 0 0 2px #ffffff18;position:relative;overflow:hidden}
     .table-shell:before{content:"";position:absolute;inset:11px;border:1px solid #ffffff20;border-radius:22px;pointer-events:none}
-    .seats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));justify-items:center;align-items:start;gap:16px;padding:4px 0 14px}
-    .seat{min-width:0;width:100%;max-width:390px;text-align:center;padding:11px 12px 14px;border:1px solid #ffffff20;background:#06170e55;border-radius:18px;transition:.25s}
-    .seat.me{border-color:#c4f06a88;background:#0b1e12a8}.seat.current{box-shadow:0 0 0 2px var(--lime),0 0 24px #c4f06a45;transform:translateY(-3px)}
+    .seats{position:absolute;z-index:2;inset:0;pointer-events:none}
+    .seat{position:absolute;min-width:0;width:min(390px,32%);text-align:center;padding:11px 12px 14px;border:1px solid #ffffff20;background:#06170e70;border-radius:18px;transition:.25s;pointer-events:auto}
+    .seat.top-center{top:14px;left:50%;transform:translateX(-50%)}.seat.top-left{top:14px;left:2%}.seat.top-right{top:14px;right:2%}
+    .seat.side-left{top:50%;left:1%;width:min(300px,27%);transform:translateY(-50%)}.seat.side-right{top:50%;right:1%;width:min(300px,27%);transform:translateY(-50%)}
+    .seat.me{border-color:#c4f06a88;background:#0b1e12a8}.seat.current{box-shadow:0 0 0 2px var(--lime),0 0 24px #c4f06a45}
     .seat-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:9px}.seat-sub{font-size:10px;color:#d2e3d2;margin-inline-start:5px}
     .seat-cards{display:flex;justify-content:center;gap:7px;min-height:112px}.opponent-card{width:clamp(60px,6.2vw,76px);height:clamp(88px,9.2vw,112px);border-radius:11px;border:1px solid #a0c49caa;background:repeating-linear-gradient(135deg,#275b3b,#275b3b 7px,#19442d 7px,#19442d 14px);box-shadow:0 7px 14px #0005;position:relative;animation:deal-in .38s both;animation-delay:calc(var(--i)*65ms);display:grid;place-items:center}
+    .seat.side-left .opponent-card,.seat.side-right .opponent-card{width:clamp(52px,5vw,62px);height:clamp(78px,7.2vw,90px)}
     .opponent-card:after{content:"♠";width:34px;height:34px;border:1px solid #c4f06a77;border-radius:50%;display:grid;place-items:center;color:#c4f06a;font-size:18px}
     .opponent-card.face-up{background:linear-gradient(145deg,#fffdf2,#dfdfd1);color:#19251b;border:2px solid #ffffffc9}.opponent-card.face-up:after{content:attr(data-face);width:auto;height:auto;border:0;border-radius:0;color:inherit;font-size:25px;font-weight:800}
     .empty-seat{opacity:.5;border-style:dashed}.empty-seat .seat-cards{display:none}.empty-seat .seat-name{color:#d8e3d8}
-    .table-center{position:relative;z-index:1;min-height:232px;display:flex;justify-content:center;align-items:center;gap:clamp(24px,8vw,100px);padding:18px 0}
+    .table-center{position:relative;z-index:1;min-height:232px;margin-top:122px;display:flex;justify-content:center;align-items:center;gap:clamp(24px,8vw,100px);padding:18px 0}
     .pile-wrap{display:grid;justify-items:center;gap:8px;color:#d7e5d7;font-size:11px;font-weight:700}.pile{width:76px;height:108px;border-radius:12px;display:grid;place-items:center;position:relative;transition:transform .2s,box-shadow .2s;touch-action:none}
     .deck-pile{border:1px solid #a0c49c88;background:repeating-linear-gradient(135deg,#275b3b,#275b3b 7px,#19442d 7px,#19442d 14px);box-shadow:5px 5px 0 #0d3020,9px 9px 0 #0a281a,0 14px 28px #0005;cursor:pointer}
     .deck-pile:after{content:"♠";font-size:32px;color:var(--lime);text-shadow:0 2px 12px #0008}.deck-pile.ready{animation:deck-pulse 1s infinite alternate}
@@ -65,7 +68,7 @@
     .game-info{color:var(--muted);font-size:12px;margin:7px 0}.game-select{border:1px solid #344438;background:#101812;border-radius:9px;padding:8px;color:#f5f5ed;margin:4px}
     .waiting-title{font-size:16px;font-weight:800;margin-bottom:6px}.waiting-copy{color:#d0dfd0;font-size:12px;margin-bottom:12px}.game-message{margin-top:10px}
     @keyframes screen-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes deal-in{from{opacity:0;transform:translateY(24px) rotateY(90deg) scale(.8)}to{opacity:1;transform:translateY(0) rotateY(0) scale(1)}}@keyframes card-pop{from{opacity:0;transform:translateY(-18px) rotate(7deg) scale(.85)}to{opacity:1;transform:none}}@keyframes pulse{from{opacity:.6}to{opacity:1}}@keyframes deck-pulse{from{filter:brightness(1);transform:translateY(0)}to{filter:brightness(1.22);transform:translateY(-4px)}}
-    @media(max-width:700px){.nav{height:64px}.online{font-size:10px}.game-screen{padding-top:12px}.game-top{align-items:flex-start;flex-wrap:wrap}.room-title{font-size:16px}.room-tools{gap:5px;flex-wrap:wrap;justify-content:flex-start}.room-tools .btn{font-size:10px;padding:8px 10px}.room-code{font-size:10px;padding:7px 9px}.table-shell{min-height:430px;padding:14px 8px;border-width:5px;border-radius:23px}.seats{grid-template-columns:1fr;gap:8px;padding-bottom:8px}.seat{max-width:390px;padding:8px 7px 10px}.seat-name{font-size:11px}.seat-cards{min-height:82px;gap:6px}.opponent-card{width:clamp(52px,15vw,68px);height:clamp(80px,23vw,100px)}.table-center{min-height:198px;gap:20px}.pile{width:62px;height:90px}.drawn-slot{width:70px;height:104px}.drawn-card{width:62px;height:90px}.table-hint{font-size:9px}.my-hand{min-height:112px;gap:5px}.playing-card{width:clamp(52px,15vw,68px);height:clamp(80px,23vw,102px)}.card-face{font-size:23px}.game-panel{padding:14px}.actions{grid-template-columns:1fr}.wrap.in-room{width:96%}}
+    @media(max-width:700px){.nav{height:64px}.online{font-size:10px}.game-screen{padding-top:12px}.game-top{align-items:flex-start;flex-wrap:wrap}.room-title{font-size:16px}.room-tools{gap:5px;flex-wrap:wrap;justify-content:flex-start}.room-tools .btn{font-size:10px;padding:8px 10px}.room-code{font-size:10px;padding:7px 9px}.table-shell{min-height:430px;padding:14px 8px;border-width:5px;border-radius:23px}.seats{position:relative;inset:auto;display:grid;grid-template-columns:1fr;gap:8px;padding-bottom:8px}.seat,.seat.top-center,.seat.top-left,.seat.top-right,.seat.side-left,.seat.side-right{position:relative;top:auto;left:auto;right:auto;transform:none;width:100%;max-width:390px;margin-inline:auto;padding:8px 7px 10px}.seat-name{font-size:11px}.seat-cards{min-height:82px;gap:6px}.opponent-card,.seat.side-left .opponent-card,.seat.side-right .opponent-card{width:clamp(52px,15vw,68px);height:clamp(80px,23vw,100px)}.table-center{min-height:198px;margin-top:0;gap:20px}.pile{width:62px;height:90px}.drawn-slot{width:70px;height:104px}.drawn-card{width:62px;height:90px}.table-hint{font-size:9px}.my-hand{min-height:112px;gap:5px}.playing-card{width:clamp(52px,15vw,68px);height:clamp(80px,23vw,102px)}.card-face{font-size:23px}.game-panel{padding:14px}.actions{grid-template-columns:1fr}.wrap.in-room{width:96%}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
 </head>
@@ -208,17 +211,22 @@
 
       const me = players.find(p => p.is_me);
       const pending = data.pending_card !== null && data.pending_card !== undefined;
-      let seats = players.filter(p => !p.is_me).map(p => {
+      const opponents = players.filter(p => !p.is_me);
+      const seatSlots = {
+        1:['top-center'],
+        2:['top-left','top-right'],
+        3:['top-center','side-left','side-right'],
+        4:['top-left','top-right','side-left','side-right'],
+        5:['top-left','top-center','top-right','side-left','side-right']
+      }[opponents.length] || [];
+      let seats = opponents.map((p,index) => {
         const current = data.phase === 'playing' && p.seat === data.current_seat;
         const revealedHand = data.phase === 'finished' && Array.isArray(p.hand);
-        return `<div class="seat ${current ? 'current' : ''}">
+        return `<div class="seat ${seatSlots[index] || 'top-center'} ${current ? 'current' : ''}">
           <div class="seat-name">${current ? '▶ ' : ''}${escapeHtml(p.name)}${data.phase === 'finished' ? `<span class="seat-sub">${p.score ?? 0} نقطة</span>` : ''}</div>
           <div class="seat-cards" aria-label="ورق ${escapeHtml(p.name)}">${Array.from({length:Math.min(Number(p.hand_size)||4,4)},(_,i)=>revealedHand?`<span class="opponent-card face-up" data-face="${escapeHtml(cardRank(p.hand[i]))}" style="--i:${i}" title="${escapeHtml(cardFace(p.hand[i]))}"></span>`:`<span class="opponent-card" style="--i:${i}" aria-hidden="true"></span>`).join('')}</div>
         </div>`;
       }).join('');
-      if (data.phase === 'waiting') {
-        for (let i=players.length;i<6;i++) seats += `<div class="seat empty-seat"><div class="seat-name">بانتظار لاعب</div></div>`;
-      }
       const topCard = data.discard_top == null ? null : Number(data.discard_top);
       const myHand = (me?.hand || []).map((card,i) => {
         const shown = (showInitialCards || data.phase === 'finished') && card !== null;
