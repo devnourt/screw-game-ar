@@ -709,20 +709,20 @@
         const to = newBtn.getBoundingClientRect();
         const ghost = document.createElement('div');
         ghost.className = 'ready-morph';
-        ghost.style.left = `${from.left}px`;
-        ghost.style.top = `${from.top}px`;
-        ghost.style.width = `${from.width}px`;
-        ghost.style.height = `${from.height}px`;
+        ghost.style.left = `${to.left}px`;
+        ghost.style.top = `${to.top}px`;
+        ghost.style.width = `${to.width}px`;
+        ghost.style.height = `${to.height}px`;
         ghost.style.borderRadius = getComputedStyle(newBtn).borderRadius;
         ghost.innerHTML = '<span class="morph-start">Start</span><span class="morph-screw">سكرو</span>';
         document.body.appendChild(ghost);
         newBtn.style.visibility = 'hidden';
         const anim = ghost.animate([
-          {left:`${from.left}px`, top:`${from.top}px`, width:`${from.width}px`, height:`${from.height}px`, transform:'scale(1)', filter:'brightness(1)'},
-          {left:`${(from.left+to.left)/2}px`, top:`${Math.min(from.top,to.top)-18}px`, width:`${(from.width+to.width)/2}px`, height:`${(from.height+to.height)/2}px`, transform:'scale(1.08)', filter:'brightness(1.08)', offset:.45},
-          {left:`${to.left}px`, top:`${to.top}px`, width:`${to.width}px`, height:`${to.height}px`, transform:'scale(1)', filter:'brightness(1)'}
-        ], {duration:700, easing:'cubic-bezier(.22,.9,.2,1)', fill:'forwards'});
-        setTimeout(() => ghost.classList.add('done'), 220);
+          {transform:'scale(1)', filter:'brightness(1)'},
+          {transform:'scale(1.06)', filter:'brightness(1.06)', offset:.5},
+          {transform:'scale(1)', filter:'brightness(1)'}
+        ], {duration:420, easing:'ease-out', fill:'forwards'});
+        setTimeout(() => ghost.classList.add('done'), 120);
         anim.onfinish = () => {
           newBtn.style.visibility = '';
           ghost.remove();
