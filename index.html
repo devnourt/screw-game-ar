@@ -174,6 +174,7 @@
       return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
     function cardFace(value) { return value === 11 ? 'عمياني' : value === 12 ? 'بص وبدّل' : value == null ? '?' : value; }
+    function cardRank(value) { return value === 11 ? 'J' : value === 12 ? 'Q' : value == null ? '?' : value; }
     function targetSelect(players, includeSelf) {
       const choices = players.filter(p => includeSelf || !p.is_me);
       if (!choices.some(p => p.id === selectedTarget)) selectedTarget = choices[0]?.id || null;
@@ -212,7 +213,7 @@
         const revealedHand = data.phase === 'finished' && Array.isArray(p.hand);
         return `<div class="seat ${current ? 'current' : ''}">
           <div class="seat-name">${current ? '▶ ' : ''}${escapeHtml(p.name)}${data.phase === 'finished' ? `<span class="seat-sub">${p.score ?? 0} نقطة</span>` : ''}</div>
-          <div class="seat-cards" aria-label="ورق ${escapeHtml(p.name)}">${Array.from({length:Math.min(Number(p.hand_size)||4,4)},(_,i)=>revealedHand?`<span class="opponent-card face-up" data-face="${escapeHtml(cardFace(p.hand[i]))}" style="--i:${i}"></span>`:`<span class="opponent-card" style="--i:${i}" aria-hidden="true"></span>`).join('')}</div>
+          <div class="seat-cards" aria-label="ورق ${escapeHtml(p.name)}">${Array.from({length:Math.min(Number(p.hand_size)||4,4)},(_,i)=>revealedHand?`<span class="opponent-card face-up" data-face="${escapeHtml(cardRank(p.hand[i]))}" style="--i:${i}" title="${escapeHtml(cardFace(p.hand[i]))}"></span>`:`<span class="opponent-card" style="--i:${i}" aria-hidden="true"></span>`).join('')}</div>
         </div>`;
       }).join('');
       if (data.phase === 'waiting') {
@@ -224,7 +225,7 @@
         const hidden = !shown;
         const red = [1,3,5,7,9,11].includes(Number(card));
         return `<button type="button" class="playing-card ${hidden?'is-hidden':''} ${selectedCard===i+1?'selected':''} ${data.my_turn && data.phase==='playing'?'draggable':''}" data-card="${i+1}" draggable="false" style="--i:${i}" aria-label="ورقتك رقم ${i+1}${shown?`: ${cardFace(card)}`:''}">
-          <span class="card-inner"><span class="card-face card-front ${red?'red':''}">${shown?cardFace(card):''}</span><span class="card-face card-back"></span></span>
+          <span class="card-inner"><span class="card-face card-front ${red?'red':''}" title="${shown?escapeHtml(cardFace(card)):''}">${shown?cardRank(card):''}</span><span class="card-face card-back"></span></span>
         </button>`;
       }).join('');
       let status = data.phase === 'waiting'
@@ -277,8 +278,8 @@
           <div class="seats">${seats}</div>
           <div class="table-center">
             <div class="pile-wrap"><div class="pile deck-pile ${ownTurn?'ready':''}" data-action="${ownTurn?'draw':''}" role="button" aria-label="اسحب ورقة" title="${ownTurn?'اسحب ورقة':'رزمة السحب'}"></div><span>رزمة السحب</span></div>
-            <div class="pile-wrap"><div class="drawn-slot" data-drop="drawn-slot" role="region" aria-label="مكان تبديل الورقة">${pending?`<button type="button" class="drawn-card" data-drawn-card draggable="false" aria-label="الورقة المسحوبة">${cardFace(data.pending_card)}</button>`:`<div class="drawn-card empty">الورقة<br>المسحوبة</div>`}</div><span>${pending?'اسحبها للرمي أو بدّلها':'مكان الورقة الجديدة'}</span></div>
-            <div class="pile-wrap"><div class="pile ${topCard===null?'discard-pile':'discard-pile has-card'}" data-drop="discard-pile" role="region" aria-label="آخر ورقة مرمية">${topCard===null?'':`<span class="pile-value ${[1,3,5,7,9,11].includes(topCard)?'red':''}">${cardFace(topCard)}</span><span class="pile-suit">♠</span>`}</div><span>آخر ورقة على الأرض</span></div>
+            <div class="pile-wrap"><div class="drawn-slot" data-drop="drawn-slot" role="region" aria-label="مكان تبديل الورقة">${pending?`<button type="button" class="drawn-card" data-drawn-card draggable="false" aria-label="الورقة المسحوبة: ${cardFace(data.pending_card)}">${cardRank(data.pending_card)}</button>`:`<div class="drawn-card empty">الورقة<br>المسحوبة</div>`}</div><span>${pending?'اسحبها للرمي أو بدّلها':'مكان الورقة الجديدة'}</span></div>
+            <div class="pile-wrap"><div class="pile ${topCard===null?'discard-pile':'discard-pile has-card'}" data-drop="discard-pile" role="region" aria-label="آخر ورقة مرمية">${topCard===null?'':`<span class="pile-value ${[1,3,5,7,9,11].includes(topCard)?'red':''}">${cardRank(topCard)}</span><span class="pile-suit">♠</span>`}</div><span>آخر ورقة على الأرض</span></div>
             <div class="table-hint">اسحب ورقتك فوق الورقة المسحوبة لتبديلها</div>
           </div>
           <div class="my-area">
