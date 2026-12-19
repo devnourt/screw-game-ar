@@ -86,6 +86,7 @@ begin
     'my_turn', v_room.phase = 'playing'
       and (v_game->>'current_seat')::integer = v_my_seat,
     'discard_top', v_game->'discard'->>(jsonb_array_length(v_game->'discard') - 1),
+    'deck_count', jsonb_array_length(v_game->'deck'),
     'pending_card', case when v_game->>'pending_user' = v_user::text
       then v_game->'pending_card' else null end,
     'q_peek_active', v_game->'q_peek'->>'user' = v_user::text,
