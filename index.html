@@ -76,14 +76,9 @@
     .game-info{color:var(--muted);font-size:12px;margin:7px 0}.game-select{border:1px solid #344438;background:#101812;border-radius:9px;padding:8px;color:#f5f5ed;margin:4px}
     .waiting-title{font-size:16px;font-weight:800;margin-bottom:6px}.waiting-copy{color:#d0dfd0;font-size:12px;margin-bottom:12px}.game-message{margin-top:10px}
     .start-ready{min-width:112px}.start-ready.is-ready{background:#dff29b;color:#172115;box-shadow:0 0 0 3px #c4f06a55}
-    .call-btn{background:#c4f06a;color:#172115;min-width:112px}.call-btn:disabled{background:#26352a;color:#f5f5ed;border:1px solid #3a4b3c}
-    .call-btn.just-morphed{animation:call-pop .5s both}@keyframes call-pop{from{transform:scale(1.14)}to{transform:none}}
-    .ready-morph{position:fixed;z-index:10001;pointer-events:none;display:grid;place-items:center;border-radius:12px;box-shadow:0 12px 26px #0009;overflow:hidden;font-weight:700;font-size:12px}
-    .ready-morph span{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .22s ease}
-    .ready-morph .morph-start{background:var(--lime);color:#172115}
-    .ready-morph .morph-screw{background:#c4f06a;color:#172115;opacity:0}
-    .ready-morph.done .morph-start{opacity:0}
-    .ready-morph.done .morph-screw{opacity:1}
+    .table-screw{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);z-index:4;min-width:118px;background:#c4f06a;color:#172115;padding:8px 16px;font-size:12px}
+    .table-screw:disabled{background:#26352a;color:#f5f5ed;border:1px solid #3a4b3c}
+    .table-screw.is-ready{background:#dff29b}
     @keyframes screen-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes deal-in{from{opacity:0;transform:translateY(24px) rotateY(90deg) scale(.8)}to{opacity:1;transform:translateY(0) rotateY(0) scale(1)}}@keyframes card-pop{from{opacity:0;transform:translateY(-18px) rotate(7deg) scale(.85)}to{opacity:1;transform:none}}@keyframes pulse{from{opacity:.6}to{opacity:1}}@keyframes deck-pulse{from{filter:brightness(1);transform:translateY(0)}to{filter:brightness(1.22);transform:translateY(-4px)}}
         /* Full-screen board layout inspired by the shared gameplay reference. */
     .wrap.in-room{width:100%;max-width:none;margin:0}.wrap.in-room>.nav{display:none}
@@ -409,7 +404,7 @@
 
         const readyCount = Number(data.ready_count) || 0;
         const playerCount = Number(data.player_count) || players.length;
-        controls = `<button type="button" class="btn primary start-ready ${data.my_ready?'is-ready':''}" data-action="ready" ${data.my_ready?'disabled':''} title="${readyCount}/${playerCount} جاهزين" aria-label="Start — ${readyCount} من ${playerCount} جاهزين">${data.my_ready?'جاهز ✓':'Start'}</button>`;
+        controls = `<span class="game-info">${readyCount}/${playerCount} جاهزين — اضغط سكرو تحت لما تكون جاهز.</span>`;
 
       } else if (data.phase === 'playing') {
 
@@ -437,13 +432,11 @@
 
         } else if (data.my_turn) {
 
-          controls = `<button type="button" class="btn secondary call-btn" data-action="call" ${data.last_round?'disabled':''}>سكرو</button>
-
-            <span class="game-info">${selectedCard!==null?`الورقة ${selectedCard} محددة — اضغط على الأرض لتجربة البصرة.`:'اضغط على الرزمة للسحب، أو على ورقة من إيدك ثم الأرض لتجربة البصرة.'}</span>`;
+          controls = `<span class="game-info">${selectedCard!==null?`الورقة ${selectedCard} محددة — اضغط على الأرض لتجربة البصرة.`:'دورك — اسحب أو العب.'}</span>`;
 
         } else {
 
-          controls = `<button type="button" class="btn secondary call-btn" data-action="call" disabled>سكرو</button><span class="game-info">استنى دورك — اللعب بيتحدّث تلقائيًا.</span>`;
+          controls = `<span class="game-info">استنى دورك — اللعب بيتحدّث تلقائيًا.</span>`;
 
         }
 
@@ -551,9 +544,6 @@
       }).join('');
       const {status, controls} = buildStatusControls(data, players, me, pending);
       const ownTurn = data.phase === 'playing' && data.my_turn && !pending;
-      const morphFromReady = prevRoomData?.phase === 'waiting' && data.phase === 'playing'
-        ? document.querySelector('[data-action="ready"]')?.getBoundingClientRect()
-        : null;
       $('game-content').innerHTML = `
         <div class="game-top">
           <div><div class="room-title">طاولة سكرو</div><div class="game-info">${localMode?'لعب محلي ضد الكمبيوتر':`${escapeHtml(activeRoom)} · ${players.length}/6 لاعبين`}</div></div>
@@ -565,7 +555,11 @@
           <div class="table-center">
             <div class="pile-wrap deck-wrap"><div class="deck-stack" data-drop="drawn-slot" role="region" aria-label="???? ?????"><div class="pile deck-pile ${ownTurn?'ready':''}" data-action="${ownTurn?'draw':''}" role="button" aria-label="???? ????" title="${ownTurn?'???? ????':'???? ?????'}"></div>${pending && !powerStaged?`<button type="button" class="drawn-card" data-drawn-card draggable="false" aria-label="?????? ????????">${cardRank(data.pending_card)}</button>`:''}</div><span class="deck-count">${data.deck_count!=null?data.deck_count+' left':''}</span></div>
             <div class="pile-wrap"><div class="pile ${topCard===null?'discard-pile':'discard-pile has-card'} ${pending && powerStaged?'staged-power':''}" data-drop="discard-pile" role="region" aria-label="??? ???? ?????">${pending && powerStaged?`<span class="pile-value ${[1,3,5,7,9,11].includes(Number(data.pending_card))?'red':''}">${cardRank(data.pending_card)}</span><span class="pile-suit">?</span>`:topCard===null?'':`<span class="pile-value ${[1,3,5,7,9,11].includes(topCard)?'red':''}">${cardRank(topCard)}</span><span class="pile-suit">?</span>`}</div></div>
-            <div class="table-hint">${pending && powerStaged?'اختار الورقة اللي هتستخدم عليها الأمر':pending?'اضغط على ورقة من إيدك للتبديل أو على الأرض للرمي':'اضغط على الرزمة للسحب، أو اختار ورقة من إيدك وجرب البصرة على الأرض'}</div>
+            ${data.phase === 'waiting'
+              ? `<button type="button" class="btn secondary table-screw ${data.my_ready?'is-ready':''}" data-action="ready" ${data.my_ready?'disabled':''}>سكرو</button>`
+              : data.phase === 'playing'
+                ? `<button type="button" class="btn secondary table-screw" data-action="call" ${(!data.my_turn || data.last_round) ? 'disabled' : ''}>سكرو</button>`
+                : ''}
           </div>
           <div class="my-area">
             <div class="my-label">${escapeHtml(me?.name || 'أنت')} · ورقك</div>
@@ -583,7 +577,6 @@
       animateOpponentMoves(prevRoomData, data);
       flushFlights();
       flushFlips();
-      if (morphFromReady) morphReadyToCall(morphFromReady);
       $('game-screen').classList.add('visible');
       $('wrap').classList.add('in-room');
     }
@@ -698,33 +691,6 @@
           anim.onfinish = () => el.remove();
           anim.oncancel = () => el.remove();
         });
-      }
-      function morphReadyToCall(from) {
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches || !from) return;
-        const newBtn = document.querySelector('[data-action="call"]');
-        if (!newBtn) return;
-        const to = newBtn.getBoundingClientRect();
-        const ghost = document.createElement('div');
-        ghost.className = 'ready-morph';
-        ghost.style.left = `${from.left}px`;
-        ghost.style.top = `${from.top}px`;
-        ghost.style.width = `${from.width}px`;
-        ghost.style.height = `${from.height}px`;
-        ghost.innerHTML = '<span class="morph-start">Start</span><span class="morph-screw">سكرو</span>';
-        document.body.appendChild(ghost);
-        newBtn.style.visibility = 'hidden';
-        const anim = ghost.animate([
-          {left:`${from.left}px`, top:`${from.top}px`, width:`${from.width}px`, height:`${from.height}px`, transform:'scale(1) rotate(0deg)', opacity:1},
-          {left:`${to.left}px`, top:`${to.top}px`, width:`${to.width}px`, height:`${to.height}px`, transform:'scale(1.08) rotate(-3deg)', opacity:1}
-        ], {duration:560, easing:'cubic-bezier(.2,.8,.2,1)', fill:'forwards'});
-        setTimeout(() => ghost.classList.add('done'), 180);
-        anim.onfinish = () => {
-          newBtn.style.visibility = '';
-          newBtn.classList.add('just-morphed');
-          setTimeout(() => newBtn.classList.remove('just-morphed'), 520);
-          ghost.remove();
-        };
-        anim.oncancel = () => { newBtn.style.visibility = ''; ghost.remove(); };
       }
     async function roomAction(action, args = {}) {
       prepareFlights(action);
