@@ -89,7 +89,10 @@
     .seat.side-left{top:50%;left:1%;transform:translateY(-50%)}.seat.side-right{top:50%;right:1%;transform:translateY(-50%)}
     .seat.current{filter:drop-shadow(0 0 10px #c4f06a88)}
     .seat.current .seat-name{color:#f3e36a}
-    .seat-name{order:2;display:flex;justify-content:center;align-items:center;gap:6px;margin:6px 0 0;font-size:12px;color:#f1f1e9;text-shadow:0 1px 4px #000;font-weight:600}
+    .seat-name{order:2;display:flex;justify-content:center;align-items:center;gap:6px;margin:6px 0 0;font-size:12px;color:#f1f1e9;text-shadow:0 1px 4px #000;font-weight:600;white-space:nowrap}
+    .seat.side-left .seat-name,.seat.side-right .seat-name{writing-mode:vertical-rl}
+    .seat.side-left .seat-name{transform:rotate(180deg)}
+    .seat.side-left,.seat.side-right{gap:0}
     .seat-cards{order:1;min-height:0;gap:5px;flex-wrap:nowrap}
     .opponent-card,.seat-cards.many-cards .opponent-card,.seat.side-left .opponent-card,.seat.side-right .opponent-card{width:clamp(44px,5vw,66px);height:clamp(66px,8vw,96px);border-radius:8px;border:2px solid #d7c3ee;background:linear-gradient(140deg,#7044a0 0,#4c2878 48%,#291641 100%);box-shadow:0 5px 10px #0007}
     .opponent-card:after{content:"SKRU";width:31px;height:19px;border:1px solid #d3b7f1;border-radius:99px;display:grid;place-items:center;color:#efe2ff;font:700 8px Arial,sans-serif;letter-spacing:.06em}
@@ -121,7 +124,7 @@
       .table-shell{height:calc(100dvh - 76px);border-width:7px;border-radius:16px}
       .seat,.seat.top-center,.seat.top-left,.seat.top-right,.seat.side-left,.seat.side-right{width:min(290px,48%);padding:0}
       .seat.top-center,.seat.top-left,.seat.top-right{top:8px}.seat.top-left{left:1%}.seat.top-right{right:1%}
-      .seat.side-left{top:42%;left:0;width:24%}.seat.side-right{top:42%;right:0;width:24%}
+      .seat.side-left{top:42%;left:0;width:28%}.seat.side-right{top:42%;right:0;width:28%}
       .seat-cards{gap:3px}.opponent-card,.seat-cards.many-cards .opponent-card,.seat.side-left .opponent-card,.seat.side-right .opponent-card{width:clamp(33px,10vw,48px);height:clamp(50px,15vw,72px);border-radius:6px}
       .seat-cards.many-cards .opponent-card{width:clamp(27px,8vw,38px);height:clamp(42px,12vw,58px)}
       .seat-name{font-size:9px;margin-top:3px}
@@ -390,13 +393,15 @@
       const me = players.find(p => p.is_me);
       const pending = data.pending_card !== null && data.pending_card !== undefined;
       if (!pending) powerStaged = false;
-      const opponents = players.filter(p => !p.is_me);
+      const opponents = players
+        .filter(p => !p.is_me)
+        .sort((a,b) => ((a.seat - (data.my_seat ?? players.find(p => p.is_me)?.seat ?? 0) + players.length) % players.length) - ((b.seat - (data.my_seat ?? players.find(p => p.is_me)?.seat ?? 0) + players.length) % players.length));
       const seatSlots = {
         1:['top-center'],
         2:['top-left','top-right'],
         3:['top-center','side-left','side-right'],
-        4:['top-left','top-right','side-left','side-right'],
-        5:['top-left','top-center','top-right','side-left','side-right']
+        4:['side-left','top-left','top-right','side-right'],
+        5:['side-left','top-left','top-center','top-right','side-right']
       }[opponents.length] || [];
       let seats = opponents.map((p,index) => {
         const current = data.phase === 'playing' && p.seat === data.current_seat;
