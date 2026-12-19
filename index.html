@@ -210,6 +210,7 @@
     let initialRevealUntil = 0;
     let revealTimer = null;
     let lastRenderKey = '';
+    let lastTurnKey = '';
     let suppressCardClick = false;
     let powerStaged = false;
     function show(text, kind='ok') {
@@ -301,7 +302,7 @@
       aiTimer=setTimeout(()=>localAITurn(),850);
     }
     function localRefresh() {
-      lastRoomData=localSnapshot();lastRenderKey='';renderRoom(lastRoomData);scheduleLocalAI();
+      lastRoomData=localSnapshot();renderRoom(lastRoomData);scheduleLocalAI();
     }
     function localAITurn() {
       const g=localGame;if(!localMode||g.phase!=='playing'||g.current===0)return;
@@ -368,6 +369,102 @@
       } else privateNotice=`انتهى الوقت — تم تخطّي دور ${player.name}.`;
       localFinishTurn();localRefresh();
     }
+    function buildStatusControls(data, players, me, pending) {
+      let status = data.phase === 'waiting'
+
+        ? `<div class="waiting-title">الطاولة جاهزة؟</div><div class="waiting-copy">${players.length}/6 لاعبين — شارك كود الغرفة عشان أصحابك يدخلوا.</div>`
+
+        : data.phase === 'playing'
+
+          ? `<strong>${data.last_round ? 'آخر دورة بعد نداء سكرو' : 'اللعبة شغالة'}</strong> · الدور على <strong>${escapeHtml(data.current_name || '—')}</strong>${data.my_turn?' — دورك!':''}`
+
+          : `<strong>انتهت الجولة</strong> · أقل مجموع: ${escapeHtml(data.winner || '—')}`;
+
+      let controls = '';
+
+      if (data.phase === 'waiting') {
+
+        controls = data.is_host
+
+          ? `<button type="button" class="btn primary" data-action="start" ${players.length < 2 ? 'disabled' : ''}>ابدأ الجولة</button>`
+
+          : `<span class="game-info">مستنيين صاحب الغرفة يبدأ الجولة.</span>`;
+
+      } else if (data.phase === 'playing') {
+
+        const hand = me?.hand || [];
+
+        if (pending) {
+
+          const drawn = Number(data.pending_card);
+
+          const isPower = drawn >= 7 && drawn <= 12;
+
+          if (!isPower) controls = `<strong class="game-info">الورقة المسحوبة ${cardRank(drawn)} — اختار بإيدك:</strong><span class="game-info">اضغط على ورقة من إيدك لتبديلها، أو اضغط على كومة الأرض لرميها.</span>`;
+
+          else if (!powerStaged) controls = `<strong class="game-info">سحبت ورقة أمر ${cardRank(drawn)} — اضغط على الأرض لتنفيذها، أو على ورقة من إيدك لتبديلها.</strong>`;
+
+          else if ([7,8].includes(drawn)) controls = `<strong class="game-info">بص في ورقة من ورقك — اضغط على الورقة اللي عايز تكشفها.</strong>`;
+
+          else if ([9,10].includes(drawn)) controls = `<strong class="game-info">بص في ورقة لاعب تاني — اضغط على واحدة من ورقه.</strong>`;
+
+          else if (drawn === 11) controls = `<strong class="game-info">بدّل عمياني: اختار ورقة من إيدك، وبعدها ورقة لاعب تاني.</strong>`;
+
+          else if (!data.q_peek_active) controls = `<strong class="game-info">بص وبدّل: اضغط على ورقة أي لاعب عشان تشوفها.</strong>`;
+
+          else controls = `<strong class="game-info">الورقة اللي بصيت عليها: ${cardRank(data.q_revealed)} — اضغط على ورقة من إيدك لتبديلها أو كمّل من غير تبديل.</strong><button type="button" class="btn secondary" data-action="q-done">كمّل من غير تبديل</button>`;
+
+        } else if (data.my_turn) {
+
+          controls = `${!data.last_round ? '<button type="button" class="btn secondary" data-action="call">سكرو!</button>' : ''}
+
+            <span class="game-info">${selectedCard!==null?`الورقة ${selectedCard} محددة — اضغط على الأرض لتجربة البصرة.`:'اضغط على الرزمة للسحب، أو على ورقة من إيدك ثم الأرض لتجربة البصرة.'}</span>`;
+
+        } else {
+
+          controls = `<span class="game-info">استنى دورك — اللعب بيتحدّث تلقائيًا.</span>`;
+
+        }
+
+      } else if (data.phase === 'finished') {
+
+        controls = players.map(p=>`<span class="game-info">${escapeHtml(p.name)}: ${(p.hand||[]).map(cardFace).join('، ')}</span>`).join('');
+
+      }
+      return {status, controls};
+    }
+
+    function patchTurnUI(data) {
+      const playing = data.phase === 'playing';
+      document.querySelectorAll('.seat').forEach(el => {
+        const isCurrent = playing && Number(el.dataset.seat) === data.current_seat;
+        el.classList.toggle('current', isCurrent);
+        const nameEl = el.querySelector('.seat-name');
+        if (nameEl) {
+          const sub = nameEl.querySelector('.seat-sub')?.outerHTML || '';
+          nameEl.innerHTML = `${isCurrent ? '? ' : ''}${escapeHtml(el.dataset.name || '')}${sub}`;
+        }
+      });
+      const deck = document.querySelector('.deck-pile');
+      if (deck) {
+        const ready = playing && data.my_turn && !pendingNow();
+        deck.classList.toggle('ready', !!ready);
+        if (ready) deck.dataset.action = 'draw'; else delete deck.dataset.action;
+      }
+      document.querySelectorAll('.playing-card').forEach(el => el.classList.toggle('draggable', !!data.my_turn && playing));
+      document.querySelectorAll('.opponent-card').forEach(el => el.classList.toggle('targetable', !!data.my_turn && !!powerStaged));
+      const players = data.players || [];
+      const me = players.find(p => p.is_me);
+      const {status, controls} = buildStatusControls(data, players, me, pendingNow());
+      const statusEl = document.querySelector('.game-status');
+      if (statusEl) statusEl.innerHTML = status + (privateNotice?`<div class="game-info">${escapeHtml(privateNotice)}</div>`:'');
+      const actionsEl = document.querySelector('.game-actions');
+      if (actionsEl) actionsEl.innerHTML = controls;
+      paintTurnClock();
+    }
+    function pendingNow() {
+      return lastRoomData && lastRoomData.pending_card !== null && lastRoomData.pending_card !== undefined;
+    }
     function renderRoom(data) {
       const players = data.players || [];
       syncTurnClock(data);
@@ -386,9 +483,17 @@
       }
       localStorage.setItem(phaseKey, data.phase);
       const showInitialCards = data.phase === 'playing' && Date.now() < initialRevealUntil;
-      const renderKey = JSON.stringify([data, selectedCard, selectedTarget, selectedTargetCard, privateNotice, showInitialCards, powerStaged]);
-      if (renderKey === lastRenderKey) return;
-      lastRenderKey = renderKey;
+      const turnKey = JSON.stringify([data.current_seat, data.my_turn, data.current_name, data.phase]);
+      const boardData = {...data};
+      const skipKeys = ['current_seat','my_turn','current_name','turn_started_at','version','updated_at','is_host','last_round'];
+      skipKeys.forEach(k => delete boardData[k]);
+      boardData.players = (boardData.players || []).map(p => { const q = {...p}; delete q.timeouts; return q; });
+      const boardKey = JSON.stringify([boardData, selectedCard, selectedTarget, selectedTargetCard, privateNotice, showInitialCards, powerStaged]);
+      if (boardKey === lastRenderKey) {
+        if (turnKey !== lastTurnKey) { lastTurnKey = turnKey; patchTurnUI(data); }
+        return;
+      }
+      lastRenderKey = boardKey;lastTurnKey = turnKey;
 
       const me = players.find(p => p.is_me);
       const pending = data.pending_card !== null && data.pending_card !== undefined;
@@ -406,7 +511,7 @@
       let seats = opponents.map((p,index) => {
         const current = data.phase === 'playing' && p.seat === data.current_seat;
         const revealedHand = data.phase === 'finished' && Array.isArray(p.hand);
-        return `<div class="seat ${seatSlots[index] || 'top-center'} ${current ? 'current' : ''}">
+        return `<div class="seat ${seatSlots[index] || 'top-center'} ${current ? 'current' : ''}" data-seat="${p.seat}" data-name="${escapeHtml(p.name)}">
           <div class="seat-name">${current ? '▶ ' : ''}${escapeHtml(p.name)}${data.phase === 'finished' ? `<span class="seat-sub">${p.score ?? 0} نقطة</span>` : ''}</div>
           <div class="seat-cards ${Number(p.hand_size)>4?'many-cards':''}" aria-label="ورق ${escapeHtml(p.name)}">${Array.from({length:Math.min(Number(p.hand_size)||4,8)},(_,i)=>revealedHand?`<span class="opponent-card face-up" data-face="${escapeHtml(cardRank(p.hand[i]))}" style="--i:${i}" title="${escapeHtml(cardFace(p.hand[i]))}"></span>`:`<button type="button" class="opponent-card ${data.my_turn && powerStaged ? 'targetable' : ''}" data-target-player="${escapeHtml(p.id)}" data-target-card="${i+1}" style="--i:${i}" aria-label="ورقة ${i+1} من ${escapeHtml(p.name)}"></button>`).join('')}</div>
         </div>`;
@@ -420,37 +525,7 @@
           <span class="card-inner"><span class="card-face card-front ${red?'red':''}" title="${shown?escapeHtml(cardFace(card)):''}">${shown?cardRank(card):''}</span><span class="card-face card-back"></span></span>
         </button>`;
       }).join('');
-      let status = data.phase === 'waiting'
-        ? `<div class="waiting-title">الطاولة جاهزة؟</div><div class="waiting-copy">${players.length}/6 لاعبين — شارك كود الغرفة عشان أصحابك يدخلوا.</div>`
-        : data.phase === 'playing'
-          ? `<strong>${data.last_round ? 'آخر دورة بعد نداء سكرو' : 'اللعبة شغالة'}</strong> · الدور على <strong>${escapeHtml(data.current_name || '—')}</strong>${data.my_turn?' — دورك!':''}`
-          : `<strong>انتهت الجولة</strong> · أقل مجموع: ${escapeHtml(data.winner || '—')}`;
-      let controls = '';
-      if (data.phase === 'waiting') {
-        controls = data.is_host
-          ? `<button type="button" class="btn primary" data-action="start" ${players.length < 2 ? 'disabled' : ''}>ابدأ الجولة</button>`
-          : `<span class="game-info">مستنيين صاحب الغرفة يبدأ الجولة.</span>`;
-      } else if (data.phase === 'playing') {
-        const hand = me?.hand || [];
-        if (pending) {
-          const drawn = Number(data.pending_card);
-          const isPower = drawn >= 7 && drawn <= 12;
-          if (!isPower) controls = `<strong class="game-info">الورقة المسحوبة ${cardRank(drawn)} — اختار بإيدك:</strong><span class="game-info">اضغط على ورقة من إيدك لتبديلها، أو اضغط على كومة الأرض لرميها.</span>`;
-          else if (!powerStaged) controls = `<strong class="game-info">سحبت ورقة أمر ${cardRank(drawn)} — اضغط على الأرض لتنفيذها، أو على ورقة من إيدك لتبديلها.</strong>`;
-          else if ([7,8].includes(drawn)) controls = `<strong class="game-info">بص في ورقة من ورقك — اضغط على الورقة اللي عايز تكشفها.</strong>`;
-          else if ([9,10].includes(drawn)) controls = `<strong class="game-info">بص في ورقة لاعب تاني — اضغط على واحدة من ورقه.</strong>`;
-          else if (drawn === 11) controls = `<strong class="game-info">بدّل عمياني: اختار ورقة من إيدك، وبعدها ورقة لاعب تاني.</strong>`;
-          else if (!data.q_peek_active) controls = `<strong class="game-info">بص وبدّل: اضغط على ورقة أي لاعب عشان تشوفها.</strong>`;
-          else controls = `<strong class="game-info">الورقة اللي بصيت عليها: ${cardRank(data.q_revealed)} — اضغط على ورقة من إيدك لتبديلها أو كمّل من غير تبديل.</strong><button type="button" class="btn secondary" data-action="q-done">كمّل من غير تبديل</button>`;
-        } else if (data.my_turn) {
-          controls = `${!data.last_round ? '<button type="button" class="btn secondary" data-action="call">سكرو!</button>' : ''}
-            <span class="game-info">${selectedCard!==null?`الورقة ${selectedCard} محددة — اضغط على الأرض لتجربة البصرة.`:'اضغط على الرزمة للسحب، أو على ورقة من إيدك ثم الأرض لتجربة البصرة.'}</span>`;
-        } else {
-          controls = `<span class="game-info">استنى دورك — اللعب بيتحدّث تلقائيًا.</span>`;
-        }
-      } else if (data.phase === 'finished') {
-        controls = players.map(p=>`<span class="game-info">${escapeHtml(p.name)}: ${(p.hand||[]).map(cardFace).join('، ')}</span>`).join('');
-      }
+      const {status, controls} = buildStatusControls(data, players, me, pending);
       const ownTurn = data.phase === 'playing' && data.my_turn && !pending;
       $('game-content').innerHTML = `
         <div class="game-top">
