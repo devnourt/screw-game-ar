@@ -66,7 +66,9 @@
     .playing-card:active{cursor:grabbing}.playing-card.selected{transform:translateY(-13px) rotate(-2deg);filter:drop-shadow(0 9px 9px #0008)}.playing-card.is-dragging{opacity:.35;transform:scale(.92)}
     .card-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}.playing-card.is-hidden .card-inner{transform:rotateY(180deg)}
     .card-face{position:absolute;inset:0;border-radius:12px;display:grid;place-items:center;backface-visibility:hidden;box-shadow:0 8px 16px #0006;font-size:27px;font-weight:800}
-    .card-front{background:linear-gradient(145deg,#fffdf2,#dfdfd1);color:#19251b;border:2px solid #ffffffc9}.card-front.red{color:#bd3b38}.card-front.green{color:#1f8a4c}
+    .card-front{background:linear-gradient(180deg,#fffef9 0%,#f3ecfb 100%);color:#2a2233;border:2px solid #cdb7e8;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #eadff7}.card-front.red{color:#c23b45}.card-front.green{color:#1f8a4c}
+    .card-front::before{content:attr(data-corner);position:absolute;top:6px;left:8px;font-size:11px;font-weight:800;line-height:1;opacity:.9}
+    .card-front::after{content:attr(data-corner);position:absolute;bottom:6px;right:8px;font-size:11px;font-weight:800;line-height:1;opacity:.9;transform:rotate(180deg)}
     .card-back{transform:rotateY(180deg);color:var(--lime);border:1px solid #a7c79f;background:repeating-linear-gradient(135deg,#275b3b,#275b3b 7px,#19442d 7px,#19442d 14px)}
     .card-back:after{content:"♠";width:34px;height:34px;border:1px solid #c4f06a77;border-radius:50%;display:grid;place-items:center;font-size:18px}
     .reveal-note{color:#f4ffd8;font-size:12px;margin:10px 0;animation:pulse 1s infinite alternate}
@@ -117,8 +119,8 @@
     .deck-pile{position:absolute;inset:0;border-radius:10px;border:2px solid #d7c3ee;background:linear-gradient(140deg,#7044a0 0,#4c2878 48%,#291641 100%);box-shadow:4px 4px 0 #231438,7px 7px 0 #1b102b,0 13px 24px #0008}
     .deck-pile:after{content:"SKRU";font:800 12px Arial,sans-serif;letter-spacing:.07em;color:#f0e4ff;border:1px solid #d3b7f1;border-radius:99px;padding:6px 7px}
     .deck-count{position:absolute;right:-57px;top:50%;transform:translateY(-50%);font-size:12px;line-height:1.1;color:#f2f1e8;text-align:left;white-space:nowrap;font-weight:600}
-    .drawn-card{position:absolute;left:-10px;top:-18px;z-index:3;width:76px;height:108px;border-radius:10px;border:2px solid #f2ead8;font-family:Arial,sans-serif;color:#202b33;box-shadow:0 10px 22px #0009;transform:rotate(-4deg);cursor:grab}
-    .discard-pile{width:76px;height:108px;border-radius:10px}.discard-pile.has-card{border:2px solid #f2ead8;background:linear-gradient(145deg,#fffdf2,#e2e2d4)}
+    .drawn-card{position:absolute;left:-10px;top:-18px;z-index:3;width:76px;height:108px;border-radius:10px;border:2px solid #cdb7e8;font-family:Arial,sans-serif;color:#2a2233;background:linear-gradient(180deg,#fffef9 0%,#f3ecfb 100%);box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #eadff7,0 10px 22px #0009;transform:rotate(-4deg);cursor:grab}.drawn-card.red{color:#c23b45}.drawn-card.green{color:#1f8a4c}
+    .discard-pile{width:76px;height:108px;border-radius:10px}.discard-pile.has-card{border:2px solid #cdb7e8;background:linear-gradient(180deg,#fffef9 0%,#f3ecfb 100%);box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #eadff7}
     .discard-pile .pile-value{font-size:32px}.discard-pile.drop-target,.deck-stack.drop-target{transform:scale(1.08)}
     .table-hint{bottom:-27px;font-size:10px}
     .my-area{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);width:100%;display:flex;flex-direction:column;align-items:center;padding:0}
@@ -126,7 +128,7 @@
     .my-label{order:2;margin:5px 0 0;font-size:11px;text-shadow:0 1px 4px #000}
     .playing-card{width:clamp(48px,6vw,70px);height:clamp(72px,9vw,100px)}
     .card-face{border-radius:8px;border:2px solid #e1d3eb;font-family:Arial,sans-serif}
-    .card-front{background:linear-gradient(145deg,#fffdf8,#e4deef);color:#262b36}.card-back{border-radius:8px;border:2px solid #d7c3ee;background:linear-gradient(140deg,#7044a0 0,#4c2878 48%,#291641 100%)}
+    .card-front{background:linear-gradient(180deg,#fffef9 0%,#f3ecfb 100%);color:#2a2233;border:2px solid #cdb7e8;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #eadff7}.card-front.red{color:#c23b45}.card-front.green{color:#1f8a4c}.card-back{border-radius:8px;border:2px solid #d7c3ee;background:linear-gradient(140deg,#7044a0 0,#4c2878 48%,#291641 100%)}
     .card-back:after{content:"SKRU";width:31px;height:19px;border:1px solid #d3b7f1;border-radius:99px;display:grid;place-items:center;color:#efe2ff;font:700 8px Arial,sans-serif;letter-spacing:.06em}
     .table-controls{position:absolute;left:50%;bottom:125px;transform:translateX(-50%);z-index:5;min-height:0;padding:0;background:transparent;pointer-events:none}
     .table-controls .game-status{display:none}.table-controls .game-actions{pointer-events:auto}.table-controls .game-info{display:none}.table-controls .game-message{display:none}
@@ -552,7 +554,7 @@
         const red = [1,3,5,7,9,11,20,25].includes(Number(card));
         const green = Number(card) === 0;
         return `<button type="button" class="playing-card ${hidden?'is-hidden':''} ${selectedCard===i+1?'selected':''} ${data.my_turn && data.phase==='playing'?'draggable':''}" data-card="${i+1}" draggable="false" style="--i:${i}" aria-label="ورقتك رقم ${i+1}${shown?`: ${cardFace(card)}`:''}">
-          <span class="card-inner"><span class="card-face card-front ${red?'red':''} ${green?'green':''}" title="${shown?escapeHtml(cardFace(card)):''}">${shown?cardRank(card):''}</span><span class="card-face card-back"></span></span>
+          <span class="card-inner"><span class="card-face card-front ${red?'red':''} ${green?'green':''}" data-corner="${shown?escapeHtml(cardRank(card)):''}" title="${shown?escapeHtml(cardFace(card)):''}">${shown?cardRank(card):''}</span><span class="card-face card-back"></span></span>
         </button>`;
       }).join('');
       const {status, controls} = buildStatusControls(data, players, me, pending);
@@ -566,13 +568,13 @@
         <div class="table-shell">
           <div class="seats">${seats}</div>
           <div class="table-center">
-            <div class="pile-wrap deck-wrap"><div class="deck-stack" data-drop="drawn-slot" role="region" aria-label="???? ?????"><div class="pile deck-pile ${ownTurn?'ready':''}" data-action="${ownTurn?'draw':''}" role="button" aria-label="???? ????" title="${ownTurn?'???? ????':'???? ?????'}"></div>${pending && !powerStaged?`<button type="button" class="drawn-card" data-drawn-card draggable="false" aria-label="?????? ????????">${cardRank(data.pending_card)}</button>`:''}</div><span class="deck-count">${data.deck_count!=null?data.deck_count+' left':''}</span></div>
+            <div class="pile-wrap deck-wrap"><div class="deck-stack" data-drop="drawn-slot" role="region" aria-label="???? ?????"><div class="pile deck-pile ${ownTurn?'ready':''}" data-action="${ownTurn?'draw':''}" role="button" aria-label="???? ????" title="${ownTurn?'???? ????':'???? ?????'}"></div>${pending && !powerStaged?`<button type="button" class="drawn-card ${[1,3,5,7,9,11,20,25].includes(Number(data.pending_card))?'red':''} ${Number(data.pending_card)===0?'green':''}" data-drawn-card draggable="false" aria-label="?????? ????????">${cardRank(data.pending_card)}</button>`:''}</div><span class="deck-count">${data.deck_count!=null?data.deck_count+' left':''}</span></div>
             ${data.phase === 'waiting'
               ? `<button type="button" class="btn secondary table-screw ${data.my_ready?'is-ready':''}" data-action="ready" ${data.my_ready?'disabled':''}>${data.my_ready?'جاهز ✓':'Start'}</button>`
               : data.phase === 'playing'
                 ? `<button type="button" class="btn secondary table-screw" data-action="call" ${(!data.my_turn || data.last_round) ? 'disabled' : ''}>سكرو</button>`
                 : '<span class="table-screw-spacer"></span>'}
-            <div class="pile-wrap"><div class="pile ${topCard===null?'discard-pile':'discard-pile has-card'} ${pending && powerStaged?'staged-power':''}" data-drop="discard-pile" role="region" aria-label="??? ???? ?????">${pending && powerStaged?`<span class="pile-value ${[1,3,5,7,9,11,20,25].includes(Number(data.pending_card))?'red':''}">${cardRank(data.pending_card)}</span><span class="pile-suit">?</span>`:topCard===null?'':`<span class="pile-value ${[1,3,5,7,9,11,20,25].includes(topCard)?'red':''}">${cardRank(topCard)}</span><span class="pile-suit">?</span>`}</div></div>
+            <div class="pile-wrap"><div class="pile ${topCard===null?'discard-pile':'discard-pile has-card'} ${pending && powerStaged?'staged-power':''}" data-drop="discard-pile" role="region" aria-label="??? ???? ?????">${pending && powerStaged?`<span class="pile-value ${[1,3,5,7,9,11,20,25].includes(Number(data.pending_card))?'red':''} ${Number(data.pending_card)===0?'green':''}">${cardRank(data.pending_card)}</span><span class="pile-suit">?</span>`:topCard===null?'':`<span class="pile-value ${[1,3,5,7,9,11,20,25].includes(topCard)?'red':''} ${Number(topCard)===0?'green':''}">${cardRank(topCard)}</span><span class="pile-suit">?</span>`}</div></div>
           </div>
           <div class="my-area">
             <div class="my-label">${escapeHtml(me?.name || 'أنت')} · ورقك</div>
