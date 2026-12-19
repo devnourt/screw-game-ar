@@ -550,9 +550,6 @@
       }).join('');
       const {status, controls} = buildStatusControls(data, players, me, pending);
       const ownTurn = data.phase === 'playing' && data.my_turn && !pending;
-      const morphFromReady = prevRoomData?.phase === 'waiting' && data.phase === 'playing'
-        ? document.querySelector('.table-screw[data-action="ready"]')?.getBoundingClientRect()
-        : null;
       $('game-content').innerHTML = `
         <div class="game-top">
           <div><div class="room-title">طاولة سكرو</div><div class="game-info">${localMode?'لعب محلي ضد الكمبيوتر':`${escapeHtml(activeRoom)} · ${players.length}/6 لاعبين`}</div></div>
@@ -586,7 +583,6 @@
       animateOpponentMoves(prevRoomData, data);
       flushFlights();
       flushFlips();
-      if (morphFromReady) morphReadyToCall(morphFromReady);
       $('game-screen').classList.add('visible');
       $('wrap').classList.add('in-room');
     }
@@ -701,33 +697,6 @@
           anim.onfinish = () => el.remove();
           anim.oncancel = () => el.remove();
         });
-      }
-      function morphReadyToCall(from) {
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches || !from) return;
-        const newBtn = document.querySelector('.table-screw[data-action="call"]');
-        if (!newBtn) return;
-        const to = newBtn.getBoundingClientRect();
-        const ghost = document.createElement('div');
-        ghost.className = 'ready-morph';
-        ghost.style.left = `${to.left}px`;
-        ghost.style.top = `${to.top}px`;
-        ghost.style.width = `${to.width}px`;
-        ghost.style.height = `${to.height}px`;
-        ghost.style.borderRadius = getComputedStyle(newBtn).borderRadius;
-        ghost.innerHTML = '<span class="morph-start">Start</span><span class="morph-screw">سكرو</span>';
-        document.body.appendChild(ghost);
-        newBtn.style.visibility = 'hidden';
-        const anim = ghost.animate([
-          {transform:'scale(1)', filter:'brightness(1)'},
-          {transform:'scale(1.06)', filter:'brightness(1.06)', offset:.5},
-          {transform:'scale(1)', filter:'brightness(1)'}
-        ], {duration:420, easing:'ease-out', fill:'forwards'});
-        setTimeout(() => ghost.classList.add('done'), 120);
-        anim.onfinish = () => {
-          newBtn.style.visibility = '';
-          ghost.remove();
-        };
-        anim.oncancel = () => { newBtn.style.visibility = ''; ghost.remove(); };
       }
     async function roomAction(action, args = {}) {
       prepareFlights(action);
