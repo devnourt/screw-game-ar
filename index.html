@@ -133,6 +133,13 @@
       .my-area{bottom:4px}.my-label{font-size:9px;margin-top:3px}.my-hand{gap:3px}.playing-card{width:clamp(42px,12vw,58px);height:clamp(64px,18vw,84px)}.card-face{font-size:22px}
       .table-controls{bottom:100px}
     }
+    /* Action-only card movement. No animation on turn changes. */
+    .fly-card{position:fixed;z-index:9999;pointer-events:none;display:grid;place-items:center;border-radius:10px;transform:translate(-50%,-50%);box-shadow:0 12px 26px #0009;will-change:transform}
+    .fly-card .fly-front,.fly-card .fly-back{position:absolute;inset:0;display:grid;place-items:center;border-radius:10px;backface-visibility:hidden}
+    .fly-card .fly-front{background:linear-gradient(145deg,#fffdf8,#e4deef);color:#262b36;border:2px solid #e1d3eb;font:800 26px Arial,sans-serif}
+    .fly-card.face-down .fly-front{display:none}
+    .fly-card .fly-back{border:2px solid #d7c3ee;background:linear-gradient(140deg,#7044a0 0,#4c2878 48%,#291641 100%);font:800 9px Arial,sans-serif;color:#efe2ff;letter-spacing:.08em}
+    .fly-card.face-up .fly-back{display:none}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
 </head>
@@ -491,6 +498,7 @@
       const boardKey = JSON.stringify([boardData, selectedCard, selectedTarget, selectedTargetCard, privateNotice, showInitialCards, powerStaged]);
       if (boardKey === lastRenderKey) {
         if (turnKey !== lastTurnKey) { lastTurnKey = turnKey; patchTurnUI(data); }
+        flushFlights();
         return;
       }
       lastRenderKey = boardKey;lastTurnKey = turnKey;
@@ -553,10 +561,72 @@
         </div>
         `;
       paintTurnClock();
+      flushFlights();
       $('game-screen').classList.add('visible');
       $('wrap').classList.add('in-room');
     }
+      let pendingFlights = [];
+      function flightRect(selector) {
+        const el = document.querySelector(selector);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return {left:r.left, top:r.top, width:r.width, height:r.height};
+      }
+      function addFlight(fromSelector, toSelector, label, faceUp, delay = 0) {
+        const from = flightRect(fromSelector), to = flightRect(toSelector);
+        if (!from || !to) return;
+        pendingFlights.push({from, to, label:String(label ?? '?'), faceUp:!!faceUp, delay});
+      }
+      function prepareFlights(action) {
+        const data = lastRoomData;
+        if (!data || data.phase !== 'playing' || !data.my_turn) return;
+        const me = data.players.find(p => p.is_me);
+        const hasPending = data.pending_card !== null && data.pending_card !== undefined;
+        const drawn = Number(data.pending_card);
+        const handSel = n => `[data-card="${n}"]`;
+        const targetSel = () => `[data-target-player="${selectedTarget || ''}"][data-target-card="${selectedTargetCard || 1}"]`;
+        if (action === 'swap' && hasPending && selectedCard) {
+          addFlight('.drawn-card', handSel(selectedCard), cardRank(drawn), true);
+          const old = me?.hand?.[selectedCard - 1];
+          addFlight(handSel(selectedCard), '.discard-pile', old === null || old === undefined ? '?' : cardRank(old), true, 110);
+        } else if (action === 'discard' && hasPending) {
+          addFlight('.drawn-card', '.discard-pile', cardRank(drawn), true);
+        } else if (action === 'blind-swap' || action === 'q-swap') {
+          if (selectedCard) {
+            addFlight(handSel(selectedCard), targetSel(), '?', false);
+            addFlight(targetSel(), handSel(selectedCard), '?', false, 90);
+          }
+        } else if (action === 'basra' && selectedCard) {
+          addFlight(handSel(selectedCard), '.discard-pile', '?', true);
+        }
+      }
+      function flushFlights() {
+        const list = pendingFlights;
+        pendingFlights = [];
+        if (!list.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        list.forEach(f => {
+          const fx = f.from.left + f.from.width / 2, fy = f.from.top + f.from.height / 2;
+          const tx = f.to.left + f.to.width / 2, ty = f.to.top + f.to.height / 2;
+          const el = document.createElement('div');
+          el.className = `fly-card ${f.faceUp ? 'face-up' : 'face-down'}`;
+          el.style.left = `${fx}px`;
+          el.style.top = `${fy}px`;
+          el.style.width = `${f.from.width}px`;
+          el.style.height = `${f.from.height}px`;
+          el.innerHTML = `<span class="fly-front">${escapeHtml(f.label)}</span><span class="fly-back">SKRU</span>`;
+          document.body.appendChild(el);
+          const dx = tx - fx, dy = ty - fy;
+          const anim = el.animate([
+            {transform:'translate(-50%,-50%) translate(0,0) scale(1)', opacity:1},
+            {transform:`translate(-50%,-50%) translate(${dx * .5}px, ${dy * .5 - 28}px) scale(1.06)`, opacity:1, offset:.5},
+            {transform:`translate(-50%,-50%) translate(${dx}px, ${dy}px) scale(.86)`, opacity:1}
+          ], {duration:430, delay:f.delay, easing:'cubic-bezier(.25,.8,.3,1)', fill:'forwards'});
+          anim.onfinish = () => el.remove();
+          anim.oncancel = () => el.remove();
+        });
+      }
     async function roomAction(action, args = {}) {
+      prepareFlights(action);
       if (localMode) { await localRoomAction(action); return; }
       if (action === 'timeout') {
         const {data,error}=await client.rpc('screw_timeout',{p_code:activeRoom,p_expected_seat:lastRoomData?.current_seat});
@@ -694,7 +764,7 @@
         await roomAction('swap');
       } else if (target === 'discard-pile' && draggedDrawnCard && lastRoomData.pending_card !== null) {
         const rank=Number(lastRoomData.pending_card);
-        if(rank>=7&&rank<=12){powerStaged=true;renderRoom(lastRoomData);}
+        if(rank>=7&&rank<=12){prepareFlights('discard');flushFlights();powerStaged=true;renderRoom(lastRoomData);}
         else await roomAction('discard');
       } else if (target === 'discard-pile' && draggedHandIndex && lastRoomData.pending_card == null) {
         selectedCard = draggedHandIndex;
@@ -769,6 +839,7 @@
       }
       if (dropTarget === 'discard-pile' && lastRoomData?.my_turn) {
         if (lastRoomData.pending_card != null && Number(lastRoomData.pending_card)>=7 && Number(lastRoomData.pending_card)<=12) {
+          prepareFlights('discard');flushFlights();
           powerStaged = true;
           renderRoom(lastRoomData);
         }
