@@ -32,7 +32,11 @@
     .hint{font-size:12px;color:#849085;line-height:1.8;margin:17px 0 0}.message{display:none;margin-top:15px;border-radius:10px;padding:12px;font-size:13px;line-height:1.7}.message.show{display:block}.message.error{background:#612d2d;color:#ffe1df}.message.ok{background:#263c29;color:#dff8c7}
     footer{border-top:1px solid #ffffff12;padding:22px 0;color:#89958a;font-size:12px;display:flex;justify-content:space-between}
     .game-screen{display:none;padding:20px 0 42px;animation:screen-in .45s both}.game-screen.visible{display:block}.wrap.in-room>main,.wrap.in-room>footer{display:none}
-    .game-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.room-title{font-size:20px;font-weight:800}.room-tools{display:flex;align-items:center;gap:9px}.room-code{font-size:12px;color:var(--muted);background:#ffffff0a;border:1px solid #ffffff17;border-radius:99px;padding:8px 13px}
+    .game-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.room-title{font-size:20px;font-weight:800}.room-tools{display:flex;align-items:center;gap:9px}.room-code{font-size:12px;color:var(--muted);background:#ffffff0a;border:1px solid #ffffff17;border-radius:99px;padding:8px 13px}
+    .turn-clock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:150px;text-align:center;z-index:2;pointer-events:none;color:#eaf3e5;line-height:1.35}
+    .turn-clock .clock-seconds{font-size:23px;line-height:1;font-weight:800;color:var(--lime);font-variant-numeric:tabular-nums;text-shadow:0 0 16px #c4f06a45}
+    .turn-clock .clock-name{font-size:11px;font-weight:700;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .turn-clock.urgent .clock-seconds{color:#ff806f;text-shadow:0 0 16px #ff806f70}
     .table-shell{min-height:640px;padding:22px;border-radius:30px;background:radial-gradient(ellipse,#24613d 0,#16472f 58%,#103723 100%);border:8px solid #38251b;box-shadow:0 15px 0 #211710,0 28px 70px #0008,inset 0 0 0 2px #ffffff18;position:relative;overflow:hidden}
     .table-shell:before{content:"";position:absolute;inset:11px;border:1px solid #ffffff20;border-radius:22px;pointer-events:none}
     .seats{position:absolute;z-index:2;inset:0;pointer-events:none}
@@ -72,7 +76,7 @@
     .game-info{color:var(--muted);font-size:12px;margin:7px 0}.game-select{border:1px solid #344438;background:#101812;border-radius:9px;padding:8px;color:#f5f5ed;margin:4px}
     .waiting-title{font-size:16px;font-weight:800;margin-bottom:6px}.waiting-copy{color:#d0dfd0;font-size:12px;margin-bottom:12px}.game-message{margin-top:10px}
     @keyframes screen-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes deal-in{from{opacity:0;transform:translateY(24px) rotateY(90deg) scale(.8)}to{opacity:1;transform:translateY(0) rotateY(0) scale(1)}}@keyframes card-pop{from{opacity:0;transform:translateY(-18px) rotate(7deg) scale(.85)}to{opacity:1;transform:none}}@keyframes pulse{from{opacity:.6}to{opacity:1}}@keyframes deck-pulse{from{filter:brightness(1);transform:translateY(0)}to{filter:brightness(1.22);transform:translateY(-4px)}}
-    @media(max-width:700px){.nav{height:64px}.online{font-size:10px}.game-screen{padding-top:12px}.game-top{align-items:flex-start;flex-wrap:wrap}.room-title{font-size:16px}.room-tools{gap:5px;flex-wrap:wrap;justify-content:flex-start}.room-tools .btn{font-size:10px;padding:8px 10px}.room-code{font-size:10px;padding:7px 9px}.table-shell{min-height:430px;padding:14px 8px;border-width:5px;border-radius:23px}.seats{position:relative;inset:auto;display:grid;grid-template-columns:1fr;gap:8px;padding-bottom:8px}.seat,.seat.top-center,.seat.top-left,.seat.top-right,.seat.side-left,.seat.side-right{position:relative;top:auto;left:auto;right:auto;transform:none;width:100%;max-width:390px;margin-inline:auto;padding:8px 7px 10px}.seat-name{font-size:11px}.seat-cards{min-height:82px;gap:6px}.opponent-card{width:clamp(52px,15vw,68px);height:clamp(80px,23vw,100px)}.table-center{min-height:198px;margin-top:0;gap:20px}.pile{width:62px;height:90px}.drawn-slot{width:70px;height:104px}.drawn-card{width:62px;height:90px}.table-hint{font-size:9px}.my-hand{min-height:112px;gap:5px}.playing-card{width:clamp(52px,15vw,68px);height:clamp(80px,23vw,102px)}.card-face{font-size:23px}.game-panel{padding:14px}.actions{grid-template-columns:1fr}.wrap.in-room{width:96%}}
+    @media(max-width:700px){.nav{height:64px}.online{font-size:10px}.game-screen{padding-top:12px}.game-top{align-items:flex-start;flex-wrap:wrap}.turn-clock{position:static;order:3;transform:none;width:100%;min-width:0;padding:4px 0 0}.turn-clock .clock-seconds{font-size:20px}.room-title{font-size:16px}.room-tools{gap:5px;flex-wrap:wrap;justify-content:flex-start}.room-tools .btn{font-size:10px;padding:8px 10px}.room-code{font-size:10px;padding:7px 9px}.table-shell{min-height:430px;padding:14px 8px;border-width:5px;border-radius:23px}.seats{position:relative;inset:auto;display:grid;grid-template-columns:1fr;gap:8px;padding-bottom:8px}.seat,.seat.top-center,.seat.top-left,.seat.top-right,.seat.side-left,.seat.side-right{position:relative;top:auto;left:auto;right:auto;transform:none;width:100%;max-width:390px;margin-inline:auto;padding:8px 7px 10px}.seat-name{font-size:11px}.seat-cards{min-height:82px;gap:6px}.opponent-card{width:clamp(52px,15vw,68px);height:clamp(80px,23vw,100px)}.table-center{min-height:198px;margin-top:0;gap:20px}.pile{width:62px;height:90px}.drawn-slot{width:70px;height:104px}.drawn-card{width:62px;height:90px}.table-hint{font-size:9px}.my-hand{min-height:112px;gap:5px}.playing-card{width:clamp(52px,15vw,68px);height:clamp(80px,23vw,102px)}.card-face{font-size:23px}.game-panel{padding:14px}.actions{grid-template-columns:1fr}.wrap.in-room{width:96%}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
 </head>
@@ -142,6 +146,11 @@
     let localMode = false;
     let localGame = null;
     let aiTimer = null;
+    let turnClockKey = null;
+    let turnClockDeadline = 0;
+    let turnClockPlayer = '';
+    let turnClockInterval = null;
+    let timeoutAttemptKey = null;
     let initialRevealUntil = 0;
     let revealTimer = null;
     let lastRenderKey = '';
@@ -199,20 +208,20 @@
         current_seat:game.current,current_name:game.players[game.current]?.name,my_turn:isTurn,
         discard_top:game.discard.at(-1),pending_card:game.pendingUser===0?game.pending:null,
         q_peek_active:game.qPeek?.user===0,q_revealed:game.qPeek?.user===0?game.qPeek.value:null,
-        last_round:game.lastTurns>0,winner:game.phase==='finished'?game.players.slice().sort((a,b)=>a.hand.reduce((s,c)=>s+(c===11||c===12?10:c||0),0)-b.hand.reduce((s,c)=>s+(c===11||c===12?10:c||0),0))[0]?.name:null
+        last_round:game.lastTurns>0,turn_started_at:Math.floor(game.turnStartedAt/1000),winner:game.phase==='finished'?game.players.slice().sort((a,b)=>a.hand.reduce((s,c)=>s+(c===11||c===12?10:c||0),0)-b.hand.reduce((s,c)=>s+(c===11||c===12?10:c||0),0))[0]?.name:null
       };
     }
     function startLocalGame() {
       const name=$('player-name').value.trim()||'أنت';
       localStorage.setItem('screw-player-name',name);
       localStorage.removeItem('screw-active-room');
-      clearInterval(refreshTimer);clearTimeout(aiTimer);clearTimeout(revealTimer);
+      clearInterval(refreshTimer);clearTimeout(aiTimer);clearTimeout(revealTimer);clearInterval(turnClockInterval);turnClockInterval=null;turnClockKey=null;timeoutAttemptKey=null;
       const count=Number($('ai-count').value)||1;
       const deck=Array.from({length:4},()=>Array.from({length:13},(_,i)=>i)).flat().sort(()=>Math.random()-.5);
-      const players=[{id:'local-human',name,hand:[],known:new Set([1,2])}];
-      for(let i=1;i<=count;i++)players.push({id:`local-ai-${i}`,name:['نور','سلمى','كريم','ليلى','زياد'][i-1],hand:[],known:new Set()});
+      const players=[{id:'local-human',name,hand:[],known:new Set([1,2]),timeouts:0}];
+      for(let i=1;i<=count;i++)players.push({id:`local-ai-${i}`,name:['نور','سلمى','كريم','ليلى','زياد'][i-1],hand:[],known:new Set(),timeouts:0});
       players.forEach(p=>p.hand=deck.splice(0,4));
-      localGame={players,deck,discard:[deck.pop()],current:0,pending:null,pendingUser:null,phase:'playing',lastTurns:0,qPeek:null};
+      localGame={players,deck,discard:[deck.pop()],current:0,pending:null,pendingUser:null,phase:'playing',lastTurns:0,qPeek:null,turnStartedAt:Date.now()};
       localMode=true;activeRoom=`AI-${Date.now()}`;selectedCard=null;selectedTarget=null;selectedTargetCard=1;privateNotice='';powerStaged=false;lastRenderKey='';
       initialRevealUntil=Date.now()+6000;
       enterGameScreen();lastRoomData=localSnapshot();renderRoom(lastRoomData);
@@ -223,6 +232,7 @@
       g.pending=null;g.pendingUser=null;g.qPeek=null;
       if(g.lastTurns>0&&--g.lastTurns<=0){g.phase='finished';return;}
       g.current=(g.current+1)%count;
+      g.turnStartedAt=Date.now();
     }
     function localDraw() {
       const g=localGame;
@@ -240,7 +250,7 @@
     function localAITurn() {
       const g=localGame;if(!localMode||g.phase!=='playing'||g.current===0)return;
       const p=g.players[g.current],human=g.players[0];
-      if(!g.lastTurns&&p.hand.reduce((s,c)=>s+(c===11||c===12?10:c),0)<=4){g.lastTurns=g.players.length-1;g.current=(g.current+1)%g.players.length;localRefresh();return;}
+      if(!g.lastTurns&&p.hand.reduce((s,c)=>s+(c===11||c===12?10:c),0)<=4){g.lastTurns=g.players.length-1;g.current=(g.current+1)%g.players.length;g.turnStartedAt=Date.now();localRefresh();return;}
       const drawn=localDraw();if(drawn==null){g.phase='finished';localRefresh();return;}
       const worst=p.hand.reduce((best,c,i)=>c>p.hand[best]?i:best,0);
       const score=c=>c===11||c===12?10:c;
@@ -265,8 +275,46 @@
       if (selectedTargetCard > size) selectedTargetCard = 1;
       return `<select id="${id}" class="game-select">${Array.from({length:size},(_,i)=>`<option value="${i+1}" ${selectedTargetCard===i+1?'selected':''}>ورقة ${i+1}</option>`).join('')}</select>`;
     }
+    function paintTurnClock() {
+      const el=$('turn-clock');if(!el||!turnClockKey)return;
+      const seconds=Math.max(0,Math.ceil((turnClockDeadline-Date.now())/1000));
+      el.classList.toggle('urgent',seconds<=10);
+      el.innerHTML=`<div class="clock-seconds">${seconds} ث</div><div class="clock-name">${escapeHtml(turnClockPlayer)}</div>`;
+      if(seconds===0&&timeoutAttemptKey!==turnClockKey){
+        timeoutAttemptKey=turnClockKey;
+        if(localMode)localTimeout();
+        else roomAction('timeout');
+      }
+    }
+    function syncTurnClock(data) {
+      if(data.phase!=='playing'){
+        clearInterval(turnClockInterval);turnClockInterval=null;turnClockKey=null;timeoutAttemptKey=null;return;
+      }
+      const key=`${activeRoom}:${data.current_seat}:${data.turn_started_at||''}`;
+      if(key!==turnClockKey){
+        turnClockKey=key;timeoutAttemptKey=null;
+        const raw=data.turn_started_at;
+        const parsed=typeof raw==='string'&&raw.includes('T')?Date.parse(raw):Number(raw);
+        const start=Number.isFinite(parsed)&&parsed>0?(parsed<1e12?parsed*1000:parsed):Date.now();
+        turnClockDeadline=start+60000;clearInterval(turnClockInterval);turnClockInterval=setInterval(paintTurnClock,250);
+      }
+      turnClockPlayer=data.current_name||'—';
+    }
+    function localTimeout() {
+      const g=localGame;if(!g||g.phase!=='playing')return;
+      const player=g.players[g.current],misses=++player.timeouts;
+      if(g.pending!==null){g.discard.push(g.pending);g.pending=null;g.pendingUser=null;}
+      g.qPeek=null;powerStaged=false;selectedCard=null;
+      if(misses>=2){
+        const penalty=localDraw();
+        if(penalty!=null){player.hand.push(penalty);if(g.current===0)player.known.add(player.hand.length);privateNotice=`انتهى الوقت للمرة ${misses} — تخطّى الدور وسحب ورقة عقاب إجبارية.`;}
+        else privateNotice=`انتهى الوقت للمرة ${misses} — تخطّى الدور، ولا توجد أوراق عقاب متاحة.`;
+      } else privateNotice=`انتهى الوقت — تم تخطّي دور ${player.name}.`;
+      localFinishTurn();localRefresh();
+    }
     function renderRoom(data) {
       const players = data.players || [];
+      syncTurnClock(data);
       const phaseKey = `screw-phase-${activeRoom}`;
       const seenKey = `screw-reveal-seen-${activeRoom}`;
       const previousPhase = localStorage.getItem(phaseKey);
@@ -349,6 +397,7 @@
       $('game-content').innerHTML = `
         <div class="game-top">
           <div><div class="room-title">طاولة سكرو</div><div class="game-info">${localMode?'لعب محلي ضد الكمبيوتر':`${escapeHtml(activeRoom)} · ${players.length}/6 لاعبين`}</div></div>
+          <div class="turn-clock" id="turn-clock" aria-live="off"></div>
           <div class="room-tools">${localMode?'':`<span class="room-code">كود الغرفة: <strong>${escapeHtml(activeRoom)}</strong></span><button class="btn secondary" type="button" data-action="copy-code">نسخ الكود</button>`}<button class="btn secondary" type="button" data-action="back">الرئيسية</button></div>
         </div>
         <div class="table-shell">
@@ -371,11 +420,22 @@
           </div>
         </div>
         `;
+      paintTurnClock();
       $('game-screen').classList.add('visible');
       $('wrap').classList.add('in-room');
     }
     async function roomAction(action, args = {}) {
       if (localMode) { await localRoomAction(action); return; }
+      if (action === 'timeout') {
+        const {data,error}=await client.rpc('screw_timeout',{p_code:activeRoom,p_expected_seat:lastRoomData?.current_seat});
+        if(error){
+          if(/turn still active/i.test(error.message)){timeoutAttemptKey=null;setTimeout(paintTurnClock,1000);return;}
+          if(/not your turn|turn already advanced/i.test(error.message)){await refreshRoom();return;}
+          show(`تعذر تنفيذ تخطي الوقت: ${error.message}`,'error');return;
+        }
+        privateNotice=data?.penalty_card!=null?`انتهى الوقت للمرة ${data.timeouts} — تم تخطي الدور وسحب ورقة عقاب.`:`انتهى الوقت — تم تخطي الدور.`;
+        await refreshRoom();return;
+      }
       const functions = {
         start: ['screw_start_game', {p_code: activeRoom}],
         draw: ['screw_draw', {p_code: activeRoom}],
@@ -422,7 +482,7 @@
         g.discard.push(old);privateNotice='';selectedCard=null;localFinishTurn();
       } else if(action==='call'){
         if(g.pending!==null||g.lastTurns)return;
-        g.lastTurns=g.players.length-1;g.current=1%g.players.length;privateNotice='ناديت سكرو! كل لاعب تاني له دور أخير.';selectedCard=null;
+        g.lastTurns=g.players.length-1;g.current=1%g.players.length;g.turnStartedAt=Date.now();privateNotice='ناديت سكرو! كل لاعب تاني له دور أخير.';selectedCard=null;
       } else if(action==='basra'){
         if(selectedCard===null)return;
         const index=selectedCard-1,top=g.discard.at(-1);
@@ -519,6 +579,7 @@
         clearInterval(refreshTimer);
         clearTimeout(aiTimer);
         clearTimeout(revealTimer);
+        clearInterval(turnClockInterval);turnClockInterval=null;turnClockKey=null;timeoutAttemptKey=null;
         localMode=false;localGame=null;
         activeRoom = null;
         lastRoomData = null;
