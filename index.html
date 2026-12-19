@@ -41,6 +41,7 @@
     .seat-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:9px}.seat-sub{font-size:10px;color:#d2e3d2;margin-inline-start:5px}
     .seat-cards{display:flex;justify-content:center;gap:7px;min-height:112px}.opponent-card{width:clamp(60px,6.2vw,76px);height:clamp(88px,9.2vw,112px);border-radius:11px;border:1px solid #a0c49caa;background:repeating-linear-gradient(135deg,#275b3b,#275b3b 7px,#19442d 7px,#19442d 14px);box-shadow:0 7px 14px #0005;position:relative;animation:deal-in .38s both;animation-delay:calc(var(--i)*65ms);display:grid;place-items:center}
     .opponent-card:after{content:"♠";width:34px;height:34px;border:1px solid #c4f06a77;border-radius:50%;display:grid;place-items:center;color:#c4f06a;font-size:18px}
+    button.opponent-card{padding:0;cursor:default}.opponent-card.targetable{cursor:pointer}.opponent-card.targetable:hover{transform:translateY(-7px);box-shadow:0 0 0 3px var(--lime),0 9px 20px #0007}
     .opponent-card.face-up{background:linear-gradient(145deg,#fffdf2,#dfdfd1);color:#19251b;border:2px solid #ffffffc9}.opponent-card.face-up:after{content:attr(data-face);width:auto;height:auto;border:0;border-radius:0;color:inherit;font-size:25px;font-weight:800}
     .empty-seat{opacity:.5;border-style:dashed}.empty-seat .seat-cards{display:none}.empty-seat .seat-name{color:#d8e3d8}
     .table-center{position:relative;z-index:1;min-height:232px;margin-top:122px;display:flex;justify-content:center;align-items:center;gap:clamp(16px,4vw,58px);padding:18px 0}
@@ -48,7 +49,7 @@
     .deck-pile{border:1px solid #a0c49c88;background:repeating-linear-gradient(135deg,#275b3b,#275b3b 7px,#19442d 7px,#19442d 14px);box-shadow:5px 5px 0 #0d3020,9px 9px 0 #0a281a,0 14px 28px #0005;cursor:pointer}
     .deck-pile:after{content:"♠";font-size:32px;color:var(--lime);text-shadow:0 2px 12px #0008}.deck-pile.ready{animation:deck-pulse 1s infinite alternate}
     .discard-pile{border:2px dashed #d7e5d788;background:#0d261a66;color:#dbe9dc}.discard-pile.has-card{border:0;background:linear-gradient(145deg,#fffdf2,#e2e2d4);color:#172319;box-shadow:0 8px 18px #0005}
-    .discard-pile .pile-value{font-size:32px;font-weight:800}.discard-pile.has-card .pile-value{animation:card-pop .35s both}.discard-pile .pile-suit{font-size:15px;color:#506b50}.discard-pile.drop-target,.drawn-slot.drop-target{transform:scale(1.08);box-shadow:0 0 0 3px var(--lime),0 0 25px #c4f06a80}
+    .discard-pile .pile-value{font-size:32px;font-weight:800}.discard-pile.has-card .pile-value{animation:card-pop .35s both}.discard-pile .pile-suit{font-size:15px;color:#506b50}.discard-pile.drop-target,.drawn-slot.drop-target{transform:scale(1.08);box-shadow:0 0 0 3px var(--lime),0 0 25px #c4f06a80}.discard-pile.staged-power{outline:3px solid var(--lime);outline-offset:4px;animation:pulse 1s infinite alternate}
     .drawn-slot{width:86px;height:120px;border:1px dashed #ffffff45;border-radius:14px;display:grid;place-items:center;transition:.2s}
     .drawn-card{width:76px;height:108px;border-radius:12px;background:linear-gradient(145deg,#fffdf2,#e3e1d2);color:#172319;box-shadow:0 9px 20px #0006;display:grid;place-items:center;font-size:30px;font-weight:800;animation:card-pop .35s both;touch-action:none;cursor:grab}
     .drawn-card.empty{background:#ffffff0a;color:#d7e5d7;border:1px dashed #ffffff45;font-size:11px;text-align:center;padding:6px}
@@ -136,6 +137,7 @@
     let revealTimer = null;
     let lastRenderKey = '';
     let suppressCardClick = false;
+    let powerStaged = false;
     function show(text, kind='ok') {
       message.textContent = text;
       message.className = `message show ${kind}`;
@@ -204,12 +206,13 @@
       }
       localStorage.setItem(phaseKey, data.phase);
       const showInitialCards = data.phase === 'playing' && Date.now() < initialRevealUntil;
-      const renderKey = JSON.stringify([data, selectedCard, selectedTarget, selectedTargetCard, privateNotice, showInitialCards]);
+      const renderKey = JSON.stringify([data, selectedCard, selectedTarget, selectedTargetCard, privateNotice, showInitialCards, powerStaged]);
       if (renderKey === lastRenderKey) return;
       lastRenderKey = renderKey;
 
       const me = players.find(p => p.is_me);
       const pending = data.pending_card !== null && data.pending_card !== undefined;
+      if (!pending) powerStaged = false;
       const opponents = players.filter(p => !p.is_me);
       const seatSlots = {
         1:['top-center'],
@@ -223,7 +226,7 @@
         const revealedHand = data.phase === 'finished' && Array.isArray(p.hand);
         return `<div class="seat ${seatSlots[index] || 'top-center'} ${current ? 'current' : ''}">
           <div class="seat-name">${current ? '▶ ' : ''}${escapeHtml(p.name)}${data.phase === 'finished' ? `<span class="seat-sub">${p.score ?? 0} نقطة</span>` : ''}</div>
-          <div class="seat-cards" aria-label="ورق ${escapeHtml(p.name)}">${Array.from({length:Math.min(Number(p.hand_size)||4,4)},(_,i)=>revealedHand?`<span class="opponent-card face-up" data-face="${escapeHtml(cardRank(p.hand[i]))}" style="--i:${i}" title="${escapeHtml(cardFace(p.hand[i]))}"></span>`:`<span class="opponent-card" style="--i:${i}" aria-hidden="true"></span>`).join('')}</div>
+          <div class="seat-cards" aria-label="ورق ${escapeHtml(p.name)}">${Array.from({length:Math.min(Number(p.hand_size)||4,4)},(_,i)=>revealedHand?`<span class="opponent-card face-up" data-face="${escapeHtml(cardRank(p.hand[i]))}" style="--i:${i}" title="${escapeHtml(cardFace(p.hand[i]))}"></span>`:`<button type="button" class="opponent-card ${data.my_turn && powerStaged ? 'targetable' : ''}" data-target-player="${escapeHtml(p.id)}" data-target-card="${i+1}" style="--i:${i}" aria-label="ورقة ${i+1} من ${escapeHtml(p.name)}"></button>`).join('')}</div>
         </div>`;
       }).join('');
       const topCard = data.discard_top == null ? null : Number(data.discard_top);
@@ -249,26 +252,19 @@
         const hand = me?.hand || [];
         if (pending) {
           const drawn = Number(data.pending_card);
-          const powers = {
-            7: 'بص في ورقة من ورقك', 8: 'بص في ورقة من ورقك',
-            9: 'بص في ورقة لاعب تاني', 10: 'بص في ورقة لاعب تاني',
-            11: 'بدّل ورقة من غير ما تشوفها', 12: 'بص على ورقة وبعدين قرر تبدّلها'
-          };
-          if ([7,8].includes(drawn)) controls += `<button type="button" class="btn secondary" data-action="peek-own" ${selectedCard===null?'disabled':''}>بص على ورقتي</button>`;
-          if ([9,10].includes(drawn)) controls += `${targetSelect(players,false)}${targetCardSelect(players.find(p=>p.id===selectedTarget))}<button type="button" class="btn secondary" data-action="peek-other">بص على ورقة لاعب</button>`;
-          if (drawn === 11) controls += `${targetSelect(players,false)}${targetCardSelect(players.find(p=>p.id===selectedTarget))}<button type="button" class="btn secondary" data-action="blind-swap" ${selectedCard===null?'disabled':''}>بدّل عمياني</button>`;
-          if (drawn === 12 && !data.q_peek_active) controls += `${targetSelect(players,true)}${targetCardSelect(players.find(p=>p.id===selectedTarget))}<button type="button" class="btn secondary" data-action="q-peek">بص على ورقة</button>`;
-          if (drawn === 12 && data.q_peek_active) controls += `<span class="game-info">الورقة اللي بصيت عليها: <strong>${cardFace(data.q_revealed)}</strong></span><button type="button" class="btn primary" data-action="q-swap" ${selectedCard===null?'disabled':''}>بدّلها بالورقة المحددة</button><button type="button" class="btn secondary" data-action="q-done">كمّل من غير تبديل</button>`;
-          controls += `<button type="button" class="btn primary" data-action="swap" ${selectedCard === null ? 'disabled' : ''}>بدّل الورقة المحددة</button>
-            <button type="button" class="btn secondary" data-action="discard">ارمِ الورقة المسحوبة</button>
-            <span class="game-info">${powers[drawn] || 'اختار تبدّل أو ترمي الورقة.'}</span>`;
+          const isPower = drawn >= 7 && drawn <= 12;
+          if (!isPower) controls = `<strong class="game-info">الورقة المسحوبة ${cardRank(drawn)} — اختار بإيدك:</strong><span class="game-info">اضغط على ورقة من إيدك لتبديلها، أو اضغط على كومة الأرض لرميها.</span>`;
+          else if (!powerStaged) controls = `<strong class="game-info">سحبت ورقة أمر ${cardRank(drawn)}. شوفها أنت بس.</strong><button type="button" class="btn primary" data-action="stage-power">حط ورقة الأمر على الأرض</button><span class="game-info">أو اضغط على ورقة من إيدك لتبديلها بها من غير تنفيذ الأمر.</span>`;
+          else if ([7,8].includes(drawn)) controls = `<strong class="game-info">بص في ورقة من ورقك — اضغط على الورقة اللي عايز تكشفها.</strong>`;
+          else if ([9,10].includes(drawn)) controls = `<strong class="game-info">بص في ورقة لاعب تاني — اضغط على واحدة من ورقه.</strong>`;
+          else if (drawn === 11) controls = `<strong class="game-info">بدّل عمياني: اختار ورقة من إيدك، وبعدها ورقة لاعب تاني.</strong>`;
+          else if (!data.q_peek_active) controls = `<strong class="game-info">بص وبدّل: اضغط على ورقة أي لاعب عشان تشوفها.</strong>`;
+          else controls = `<strong class="game-info">الورقة اللي بصيت عليها: ${cardRank(data.q_revealed)} — اضغط على ورقة من إيدك لتبديلها أو كمّل من غير تبديل.</strong><button type="button" class="btn secondary" data-action="q-done">كمّل من غير تبديل</button>`;
         } else if (data.my_turn) {
           controls = `<button type="button" class="btn primary" data-action="draw">اسحب ورقة من الرزمة</button>
             ${!data.last_round ? '<button type="button" class="btn secondary" data-action="call">سكرو!</button>' : ''}
-            <span class="game-info">أو اختار ورقة من يدك وجرب البصرة على الورقة المرمية.</span>
-            <select id="basra-first" class="game-select">${hand.map((_,i)=>`<option value="${i+1}">ورقة ${i+1}</option>`).join('')}</select>
-            <select id="basra-extra" class="game-select"><option value="">من غير ورقة إضافية</option>${hand.map((_,i)=>`<option value="${i+1}">إضافة الورقة ${i+1}</option>`).join('')}</select>
-            <button type="button" class="btn secondary" data-action="basra">جرّب البصرة</button>`;
+            <span class="game-info">أو اضغط على ورقة من إيدك ثم اضغط على الورقة المرمية لتجربة البصرة.</span>
+            ${selectedCard!==null?`<button type="button" class="btn secondary" data-action="basra">جرّب البصرة بالورقة المحددة</button>`:''}`;
         } else {
           controls = `<span class="game-info">استنى دورك — اللعب بيتحدّث تلقائيًا.</span>`;
         }
@@ -285,9 +281,9 @@
           <div class="seats">${seats}</div>
           <div class="table-center">
             <div class="pile-wrap"><div class="pile deck-pile ${ownTurn?'ready':''}" data-action="${ownTurn?'draw':''}" role="button" aria-label="اسحب ورقة" title="${ownTurn?'اسحب ورقة':'رزمة السحب'}"></div><span>رزمة السحب</span></div>
-            <div class="pile-wrap"><div class="drawn-slot" data-drop="drawn-slot" role="region" aria-label="مكان تبديل الورقة">${pending?`<button type="button" class="drawn-card" data-drawn-card draggable="false" aria-label="الورقة المسحوبة: ${cardFace(data.pending_card)}">${cardRank(data.pending_card)}</button>`:`<div class="drawn-card empty">الورقة<br>المسحوبة</div>`}</div><span>${pending?'اسحبها للرمي أو بدّلها':'مكان الورقة الجديدة'}</span></div>
-            <div class="pile-wrap"><div class="pile ${topCard===null?'discard-pile':'discard-pile has-card'}" data-drop="discard-pile" role="region" aria-label="آخر ورقة مرمية">${topCard===null?'':`<span class="pile-value ${[1,3,5,7,9,11].includes(topCard)?'red':''}">${cardRank(topCard)}</span><span class="pile-suit">♠</span>`}</div><span>آخر ورقة على الأرض</span></div>
-            <div class="table-hint">اسحب ورقتك فوق الورقة المسحوبة لتبديلها</div>
+            <div class="pile-wrap"><div class="drawn-slot ${pending?'has-drawn':''}" data-drop="drawn-slot" role="region" aria-label="مكان تبديل الورقة">${pending && !powerStaged?`<button type="button" class="drawn-card" data-drawn-card draggable="false" aria-label="الورقة المسحوبة سرية لك">${cardRank(data.pending_card)}</button>`:`<div class="drawn-card empty">${pending?'تم وضع الأمر':'مكان الورقة'}<br>${pending?'على الأرض':'المسحوبة'}</div>`}</div><span>${pending && !powerStaged?'ورقة مسحوبة — لك وحدك':pending?'نفّذ الأمر':'مكان الورقة الجديدة'}</span></div>
+            <div class="pile-wrap"><div class="pile ${topCard===null?'discard-pile':'discard-pile has-card'} ${pending && powerStaged?'staged-power':''}" data-drop="discard-pile" role="region" aria-label="آخر ورقة مرمية">${pending && powerStaged?`<span class="pile-value ${[1,3,5,7,9,11].includes(Number(data.pending_card))?'red':''}">${cardRank(data.pending_card)}</span><span class="pile-suit">♠</span>`:topCard===null?'':`<span class="pile-value ${[1,3,5,7,9,11].includes(topCard)?'red':''}">${cardRank(topCard)}</span><span class="pile-suit">♠</span>`}</div><span>${pending && powerStaged?'ورقة الأمر على الأرض — دورك تنفّذها':'آخر ورقة على الأرض'}</span></div>
+            <div class="table-hint">${pending && powerStaged?'اختار الورقة اللي هتستخدم عليها الأمر':pending?'اضغط على ورقة من إيدك للتبديل أو على الأرض للرمي':'اضغط على ورقة من إيدك ثم على الأرض لتجربة البصرة'}</div>
           </div>
           <div class="my-area">
             <div class="my-label">${escapeHtml(me?.name || 'أنت')} · ورقك</div>
@@ -323,9 +319,8 @@
         await refreshRoom();return;
       }
       if (action === 'basra') {
-        const first=Number($('basra-first')?.value);
-        const extra=$('basra-extra')?.value;
-        const {data,error}=await client.rpc('screw_basra',{p_code:activeRoom,p_index:first,p_extra_index:extra?Number(extra):null});
+        if (selectedCard===null) { show('اختار ورقة من إيدك الأول.','error'); return; }
+        const {data,error}=await client.rpc('screw_basra',{p_code:activeRoom,p_index:selectedCard,p_extra_index:null});
         if(error){show(error.message,'error');return;}
         privateNotice=data.basra?(data.extra_correct?'بصرة مزدوجة صحيحة!':data.penalty!==null?'البصرة الأولى صح، لكن الإضافية غلط — سحبت كارت عقاب.':'بصرة صحيحة!'): `بصرة غلط — سحبت كارت عقاب ${cardFace(data.penalty)}.`;
         await refreshRoom();return;
@@ -379,10 +374,11 @@
         selectedCard = draggedHandIndex;
         await roomAction('swap');
       } else if (target === 'discard-pile' && draggedDrawnCard && lastRoomData.pending_card !== null) {
-        await roomAction('discard');
+        const rank=Number(lastRoomData.pending_card);
+        if(rank>=7&&rank<=12){powerStaged=true;renderRoom(lastRoomData);}
+        else await roomAction('discard');
       } else if (target === 'discard-pile' && draggedHandIndex && lastRoomData.pending_card == null) {
-        const first = $('basra-first');
-        if (first) first.value = String(draggedHandIndex);
+        selectedCard = draggedHandIndex;
         await roomAction('basra');
       }
       draggedHandIndex = null;
@@ -413,9 +409,36 @@
       }
       const card = event.target.closest('[data-card]');
       if (card && lastRoomData?.phase === 'playing' && lastRoomData?.my_turn) {
+        if (lastRoomData.pending_card !== null && lastRoomData.pending_card !== undefined) {
+          const rank = Number(lastRoomData.pending_card);
+          if (!powerStaged) {
+            selectedCard = Number(card.dataset.card);
+            await roomAction('swap');
+            return;
+          }
+          selectedCard = Number(card.dataset.card);
+          if ([7,8].includes(rank)) { await roomAction('peek-own'); return; }
+          if (rank === 12 && lastRoomData.q_peek_active) { await roomAction('q-swap'); return; }
+          if (rank === 12 && !lastRoomData.q_peek_active) {
+            selectedTarget = lastRoomData.players.find(p=>p.is_me)?.id;
+            selectedTargetCard = selectedCard;
+            await roomAction('q-peek'); return;
+          }
+          renderRoom(lastRoomData);
+          return;
+        }
         selectedCard = Number(card.dataset.card);
         renderRoom(lastRoomData);
         return;
+      }
+      const targetCard = event.target.closest('[data-target-player]');
+      if (targetCard && lastRoomData?.my_turn && powerStaged) {
+        selectedTarget = targetCard.dataset.targetPlayer;
+        selectedTargetCard = Number(targetCard.dataset.targetCard);
+        const rank = Number(lastRoomData.pending_card);
+        if ([9,10].includes(rank)) { await roomAction('peek-other'); return; }
+        if (rank === 11 && selectedCard !== null) { await roomAction('blind-swap'); return; }
+        if (rank === 12 && !lastRoomData.q_peek_active) { await roomAction('q-peek'); return; }
       }
       const dropTarget = event.target.closest('[data-drop]')?.dataset.drop;
       if (dropTarget === 'drawn-slot' && selectedCard && lastRoomData?.pending_card != null && lastRoomData?.my_turn) {
@@ -423,15 +446,18 @@
         return;
       }
       if (dropTarget === 'discard-pile' && lastRoomData?.my_turn) {
-        if (lastRoomData.pending_card != null) roomAction('discard');
+        if (lastRoomData.pending_card != null && Number(lastRoomData.pending_card)>=7 && Number(lastRoomData.pending_card)<=12) {
+          powerStaged = true;
+          renderRoom(lastRoomData);
+        }
+        else if (lastRoomData.pending_card != null) roomAction('discard');
         else if (selectedCard) {
-          const first = $('basra-first');
-          if (first) first.value = String(selectedCard);
           roomAction('basra');
         }
         return;
       }
       const action = event.target.closest('[data-action]')?.dataset.action;
+      if (action === 'stage-power') { powerStaged = true; renderRoom(lastRoomData); return; }
       if (action) await roomAction(action);
     });
     gameScreen.addEventListener('change', event => {
