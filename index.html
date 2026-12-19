@@ -24,7 +24,9 @@
     label{display:block;font-size:13px;color:#d6ddd5;margin:0 0 9px}.field{margin-bottom:19px}
     input{width:100%;border:1px solid #344438;background:#101812;border-radius:12px;padding:14px 15px;color:white;outline:none;transition:.2s}
     input:focus{border-color:var(--lime);box-shadow:0 0 0 3px #c4f06a20}input::placeholder{color:#68756b}
-    .actions{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:22px}
+     .actions{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:22px}
+     .ai-options{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--muted);font-size:12px}.ai-options select{border:1px solid #344438;background:#101812;border-radius:9px;padding:9px;color:#f5f5ed}
+     .ai-start{width:100%;margin-top:10px}
     .btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;transition:transform .18s,filter .18s,background .18s}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
     .primary{background:var(--lime);color:#172115}.secondary{background:#26352a;color:#f5f5ed;border:1px solid #3a4b3c}
     .hint{font-size:12px;color:#849085;line-height:1.8;margin:17px 0 0}.message{display:none;margin-top:15px;border-radius:10px;padding:12px;font-size:13px;line-height:1.7}.message.show{display:block}.message.error{background:#612d2d;color:#ffe1df}.message.ok{background:#263c29;color:#dff8c7}
@@ -105,6 +107,8 @@
             <button class="btn primary" type="button" id="create-room">＋ اعمل غرفة</button>
             <button class="btn secondary" type="submit">ادخل الغرفة ←</button>
           </div>
+          <div class="ai-options"><label for="ai-count" style="margin:0">لاعبو الكمبيوتر</label><select id="ai-count"><option value="1">لاعب واحد</option><option value="2">لاعبان</option><option value="3">٣ لاعبين</option><option value="4">٤ لاعبين</option><option value="5">٥ لاعبين</option></select></div>
+          <button class="btn secondary ai-start" type="button" id="play-ai">العب مع الكمبيوتر 🤖</button>
           <div id="message" class="message" role="status"></div>
           <p class="hint">الغرفة الخاصة بتجمعكم بكود واحد. خلي الكود مع أصحابك وبس.</p>
         </form>
@@ -133,6 +137,9 @@
     let basraExtra = '';
     let privateNotice = '';
     let lastRoomData = null;
+    let localMode = false;
+    let localGame = null;
+    let aiTimer = null;
     let initialRevealUntil = 0;
     let revealTimer = null;
     let lastRenderKey = '';
@@ -179,6 +186,73 @@
     }
     function cardFace(value) { return value === 11 ? 'عمياني' : value === 12 ? 'بص وبدّل' : value == null ? '?' : value; }
     function cardRank(value) { return value === 11 ? 'J' : value === 12 ? 'Q' : value == null ? '?' : value; }
+    function localSnapshot() {
+      const game=localGame, me=game.players[0], isTurn=game.phase==='playing'&&game.current===0;
+      return {
+        phase:game.phase,is_host:true,players:game.players.map((p,i)=>({
+          id:p.id,name:p.name,seat:i,is_me:i===0,hand_size:p.hand.length,
+          hand:i===0?p.hand.map((c,j)=>p.known.has(j+1)||game.phase==='finished'?c:null):game.phase==='finished'?p.hand:null,
+          score:game.phase==='finished'?p.hand.reduce((a,c)=>a+(c===11||c===12?10:c||0),0):null
+        })),
+        current_seat:game.current,current_name:game.players[game.current]?.name,my_turn:isTurn,
+        discard_top:game.discard.at(-1),pending_card:game.pendingUser===0?game.pending:null,
+        q_peek_active:game.qPeek?.user===0,q_revealed:game.qPeek?.user===0?game.qPeek.value:null,
+        last_round:game.lastTurns>0,winner:game.phase==='finished'?game.players.slice().sort((a,b)=>a.hand.reduce((s,c)=>s+(c===11||c===12?10:c||0),0)-b.hand.reduce((s,c)=>s+(c===11||c===12?10:c||0),0))[0]?.name:null
+      };
+    }
+    function startLocalGame() {
+      const name=$('player-name').value.trim()||'أنت';
+      localStorage.setItem('screw-player-name',name);
+      localStorage.removeItem('screw-active-room');
+      clearInterval(refreshTimer);clearTimeout(aiTimer);clearTimeout(revealTimer);
+      const count=Number($('ai-count').value)||1;
+      const deck=Array.from({length:4},()=>Array.from({length:13},(_,i)=>i)).flat().sort(()=>Math.random()-.5);
+      const players=[{id:'local-human',name,hand:[],known:new Set([1,2])}];
+      for(let i=1;i<=count;i++)players.push({id:`local-ai-${i}`,name:['نور','سلمى','كريم','ليلى','زياد'][i-1],hand:[],known:new Set()});
+      players.forEach(p=>p.hand=deck.splice(0,4));
+      localGame={players,deck,discard:[deck.pop()],current:0,pending:null,pendingUser:null,phase:'playing',lastTurns:0,qPeek:null};
+      localMode=true;activeRoom=`AI-${Date.now()}`;selectedCard=null;selectedTarget=null;selectedTargetCard=1;privateNotice='';powerStaged=false;lastRenderKey='';
+      initialRevealUntil=Date.now()+6000;
+      enterGameScreen();lastRoomData=localSnapshot();renderRoom(lastRoomData);
+      clearTimeout(revealTimer);revealTimer=setTimeout(()=>{initialRevealUntil=0;lastRenderKey='';if(localMode){lastRoomData=localSnapshot();renderRoom(lastRoomData);}},6100);
+    }
+    function localFinishTurn() {
+      const g=localGame,count=g.players.length;
+      g.pending=null;g.pendingUser=null;g.qPeek=null;
+      if(g.lastTurns>0&&--g.lastTurns<=0){g.phase='finished';return;}
+      g.current=(g.current+1)%count;
+    }
+    function localDraw() {
+      const g=localGame;
+      if(!g.deck.length){if(g.discard.length<2)return null;const top=g.discard.pop();g.deck=g.discard.splice(0).sort(()=>Math.random()-.5);g.discard=[top];}
+      return g.deck.pop();
+    }
+    function scheduleLocalAI() {
+      clearTimeout(aiTimer);
+      if(!localMode||localGame.phase!=='playing'||localGame.current===0)return;
+      aiTimer=setTimeout(()=>localAITurn(),850);
+    }
+    function localRefresh() {
+      lastRoomData=localSnapshot();lastRenderKey='';renderRoom(lastRoomData);scheduleLocalAI();
+    }
+    function localAITurn() {
+      const g=localGame;if(!localMode||g.phase!=='playing'||g.current===0)return;
+      const p=g.players[g.current],human=g.players[0];
+      if(!g.lastTurns&&p.hand.reduce((s,c)=>s+(c===11||c===12?10:c),0)<=4){g.lastTurns=g.players.length-1;g.current=(g.current+1)%g.players.length;localRefresh();return;}
+      const drawn=localDraw();if(drawn==null){g.phase='finished';localRefresh();return;}
+      const worst=p.hand.reduce((best,c,i)=>c>p.hand[best]?i:best,0);
+      const score=c=>c===11||c===12?10:c;
+      const usePower=drawn>=7&&drawn<=12;
+      if((!usePower&&score(drawn)<score(p.hand[worst]))||(usePower&&Math.random()<.65)){
+        if(usePower){
+          if(drawn===11){const own=Math.floor(Math.random()*4),other=Math.floor(Math.random()*human.hand.length);[p.hand[own],human.hand[other]]=[human.hand[other],p.hand[own]];p.known.delete(own+1);human.known.delete(other+1);}
+          if(drawn===12){const other=Math.floor(Math.random()*human.hand.length);if(score(human.hand[other])<score(p.hand[worst])){[p.hand[worst],human.hand[other]]=[human.hand[other],p.hand[worst]];p.known.delete(worst+1);human.known.delete(other+1);}}
+          if(drawn===7||drawn===8)p.known.add(Math.floor(Math.random()*4)+1);
+          g.discard.push(drawn);
+        } else {g.discard.push(p.hand[worst]);p.hand[worst]=drawn;p.known.delete(worst+1);}
+      } else g.discard.push(drawn);
+      localFinishTurn();localRefresh();
+    }
     function targetSelect(players, includeSelf) {
       const choices = players.filter(p => includeSelf || !p.is_me);
       if (!choices.some(p => p.id === selectedTarget)) selectedTarget = choices[0]?.id || null;
@@ -194,7 +268,7 @@
       const phaseKey = `screw-phase-${activeRoom}`;
       const seenKey = `screw-reveal-seen-${activeRoom}`;
       const previousPhase = localStorage.getItem(phaseKey);
-      if (data.phase === 'playing' && previousPhase === 'waiting' && !localStorage.getItem(seenKey)) {
+      if (!localMode && data.phase === 'playing' && previousPhase === 'waiting' && !localStorage.getItem(seenKey)) {
         initialRevealUntil = Date.now() + 6000;
         localStorage.setItem(seenKey, '1');
         clearTimeout(revealTimer);
@@ -274,8 +348,8 @@
       const ownTurn = data.phase === 'playing' && data.my_turn && !pending;
       $('game-content').innerHTML = `
         <div class="game-top">
-          <div><div class="room-title">طاولة سكرو</div><div class="game-info">${escapeHtml(activeRoom)} · ${players.length}/6 لاعبين</div></div>
-          <div class="room-tools"><span class="room-code">كود الغرفة: <strong>${escapeHtml(activeRoom)}</strong></span><button class="btn secondary" type="button" data-action="copy-code">نسخ الكود</button><button class="btn secondary" type="button" data-action="back">الرئيسية</button></div>
+          <div><div class="room-title">طاولة سكرو</div><div class="game-info">${localMode?'لعب محلي ضد الكمبيوتر':`${escapeHtml(activeRoom)} · ${players.length}/6 لاعبين`}</div></div>
+          <div class="room-tools">${localMode?'':`<span class="room-code">كود الغرفة: <strong>${escapeHtml(activeRoom)}</strong></span><button class="btn secondary" type="button" data-action="copy-code">نسخ الكود</button>`}<button class="btn secondary" type="button" data-action="back">الرئيسية</button></div>
         </div>
         <div class="table-shell">
           <div class="seats">${seats}</div>
@@ -300,6 +374,7 @@
       $('wrap').classList.add('in-room');
     }
     async function roomAction(action, args = {}) {
+      if (localMode) { await localRoomAction(action); return; }
       const functions = {
         start: ['screw_start_game', {p_code: activeRoom}],
         draw: ['screw_draw', {p_code: activeRoom}],
@@ -332,7 +407,58 @@
       if (action === 'start') data && renderRoom(data);
       await refreshRoom();
     }
+    async function localRoomAction(action) {
+      const g=localGame,me=g.players[0];
+      if(!g||g.phase!=='playing'||g.current!==0)return;
+      if(action==='draw'){
+        if(g.pending!==null)return;
+        g.pending=localDraw();g.pendingUser=0;privateNotice='';selectedCard=null;powerStaged=false;
+      } else if(action==='swap'||action==='discard'){
+        if(g.pending===null)return;
+        if(action==='swap'&&(selectedCard===null||selectedCard<1||selectedCard>me.hand.length))return;
+        const old=action==='swap'?me.hand[selectedCard-1]:g.pending;
+        if(action==='swap'){me.hand[selectedCard-1]=g.pending;me.known.delete(selectedCard);}
+        g.discard.push(old);privateNotice='';selectedCard=null;localFinishTurn();
+      } else if(action==='call'){
+        if(g.pending!==null||g.lastTurns)return;
+        g.lastTurns=g.players.length-1;g.current=1%g.players.length;privateNotice='ناديت سكرو! كل لاعب تاني له دور أخير.';selectedCard=null;
+      } else if(action==='basra'){
+        if(selectedCard===null)return;
+        const index=selectedCard-1,top=g.discard.at(-1);
+        if(me.hand[index]===top){me.hand[index]=null;me.known.delete(selectedCard);g.discard.push(top);privateNotice='بصرة صحيحة! اتشالت الورقة المطابقة من إيدك.';}
+        else {const penalty=localDraw();if(penalty==null)return;me.hand.push(penalty);privateNotice=`بصرة غلط — اسحبت ورقة عقاب ${cardRank(penalty)}.`;}
+        selectedCard=null;localFinishTurn();
+      } else if(['peek-own','peek-other','blind-swap','q-peek','q-swap','q-done'].includes(action)){
+        const power=g.pending;if(power===null)return;
+        const target=g.players.find(p=>p.id===selectedTarget);
+        if(action==='peek-own'){
+          if(selectedCard===null)return;
+          privateNotice=`بصيت على ورقتك رقم ${selectedCard}: ${cardFace(me.hand[selectedCard-1])}.`;me.known.add(selectedCard);
+        } else if(action==='peek-other'){
+          if(!target||selectedTargetCard<1||selectedTargetCard>target.hand.length)return;
+          privateNotice=`بصيت على ورقة ${target.name}: ${cardFace(target.hand[selectedTargetCard-1])}.`;
+        } else if(action==='blind-swap'){
+          if(!target||selectedCard===null)return;
+          const i=selectedCard-1,j=selectedTargetCard-1;
+          [me.hand[i],target.hand[j]]=[target.hand[j],me.hand[i]];me.known.delete(selectedCard);privateNotice='بدّلت الورقتين عمياني.';
+        } else if(action==='q-peek'){
+          if(!target||selectedTargetCard<1||selectedTargetCard>target.hand.length)return;
+          g.qPeek={user:0,target:target.id,index:selectedTargetCard,value:target.hand[selectedTargetCard-1]};
+          privateNotice=`شفت الورقة: ${cardFace(g.qPeek.value)}. قرر تبدّلها أو كمّل من غير تبديل.`;
+          localRefresh();return;
+        } else if(action==='q-swap'){
+          if(!g.qPeek||selectedCard===null)return;
+          const t=g.players.find(p=>p.id===g.qPeek.target),i=selectedCard-1,j=g.qPeek.index-1;
+          if(t.id===me.id)[me.hand[i],me.hand[j]]=[me.hand[j],me.hand[i]];
+          else [me.hand[i],t.hand[j]]=[t.hand[j],me.hand[i]];
+          me.known.delete(selectedCard);privateNotice='استخدمت كارت Q وبدّلت الورقتين.';
+        } else privateNotice='كمّلت من غير تبديل ورقة Q.';
+        g.discard.push(power);selectedCard=null;localFinishTurn();
+      }
+      localRefresh();
+    }
     $('player-name').value = localStorage.getItem('screw-player-name') || '';
+    $('play-ai').addEventListener('click',startLocalGame);
     $('create-room').addEventListener('click', async () => {
       if (!await getName()) return;
       const { data, error } = await client.rpc('screw_create_room', { p_name: $('player-name').value.trim() });
@@ -390,7 +516,9 @@
       if (event.target.closest('[data-action="back"]')) {
         localStorage.removeItem('screw-active-room');
         clearInterval(refreshTimer);
+        clearTimeout(aiTimer);
         clearTimeout(revealTimer);
+        localMode=false;localGame=null;
         activeRoom = null;
         lastRoomData = null;
         lastRenderKey = '';
