@@ -26,7 +26,7 @@ begin
   end if;
   if v_count < 2 then raise exception 'At least 2 players are needed'; end if;
   if v_count > 6 then raise exception 'A room supports up to 6 players'; end if;
-  v_deck := array(select n from generate_series(0, 12) n cross join generate_series(1, 4) c order by random());
+  v_deck := array(select n from unnest(array[0,1,2,3,4,5,6,7,8,9,10,11,12,20,25]) n cross join generate_series(1, 4) c order by random());
   for v_row in
     select user_id, row_number() over(order by joined_at, user_id) - 1 as seat
     from public.screw_players where room_code = v_room.code order by joined_at, user_id
