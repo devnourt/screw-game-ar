@@ -27,7 +27,7 @@
      .actions{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:22px}
      .ai-options{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--muted);font-size:12px}.ai-options select{border:1px solid #344438;background:#101812;border-radius:9px;padding:9px;color:#f5f5ed}
      .ai-start{width:100%;margin-top:10px}
-    .btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;transition:transform .18s,filter .18s,background .18s}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+    .btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;transition:transform .18s,filter .18s,background .18s}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn:disabled{opacity:.5;cursor:default;transform:none;filter:none}
     .primary{background:var(--lime);color:#172115}.secondary{background:#26352a;color:#f5f5ed;border:1px solid #3a4b3c}
     .hint{font-size:12px;color:#849085;line-height:1.8;margin:17px 0 0}.message{display:none;margin-top:15px;border-radius:10px;padding:12px;font-size:13px;line-height:1.7}.message.show{display:block}.message.error{background:#612d2d;color:#ffe1df}.message.ok{background:#263c29;color:#dff8c7}
     footer{border-top:1px solid #ffffff12;padding:22px 0;color:#89958a;font-size:12px;display:flex;justify-content:space-between}
@@ -75,6 +75,15 @@
     .game-status{min-height:24px;color:#d8e2d8;font-size:13px;margin-bottom:10px}.game-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.game-actions .btn{font-size:12px;padding:10px 14px}
     .game-info{color:var(--muted);font-size:12px;margin:7px 0}.game-select{border:1px solid #344438;background:#101812;border-radius:9px;padding:8px;color:#f5f5ed;margin:4px}
     .waiting-title{font-size:16px;font-weight:800;margin-bottom:6px}.waiting-copy{color:#d0dfd0;font-size:12px;margin-bottom:12px}.game-message{margin-top:10px}
+    .start-ready{min-width:112px}.start-ready.is-ready{background:#dff29b;color:#172115;box-shadow:0 0 0 3px #c4f06a55}
+    .call-btn{background:#c4f06a;color:#172115;min-width:112px}.call-btn:disabled{background:#26352a;color:#f5f5ed;border:1px solid #3a4b3c}
+    .call-btn.just-morphed{animation:call-pop .5s both}@keyframes call-pop{from{transform:scale(1.14)}to{transform:none}}
+    .ready-morph{position:fixed;z-index:10001;pointer-events:none;display:grid;place-items:center;border-radius:12px;box-shadow:0 12px 26px #0009;overflow:hidden;font-weight:700;font-size:12px}
+    .ready-morph span{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .22s ease}
+    .ready-morph .morph-start{background:var(--lime);color:#172115}
+    .ready-morph .morph-screw{background:#c4f06a;color:#172115;opacity:0}
+    .ready-morph.done .morph-start{opacity:0}
+    .ready-morph.done .morph-screw{opacity:1}
     @keyframes screen-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes deal-in{from{opacity:0;transform:translateY(24px) rotateY(90deg) scale(.8)}to{opacity:1;transform:translateY(0) rotateY(0) scale(1)}}@keyframes card-pop{from{opacity:0;transform:translateY(-18px) rotate(7deg) scale(.85)}to{opacity:1;transform:none}}@keyframes pulse{from{opacity:.6}to{opacity:1}}@keyframes deck-pulse{from{filter:brightness(1);transform:translateY(0)}to{filter:brightness(1.22);transform:translateY(-4px)}}
         /* Full-screen board layout inspired by the shared gameplay reference. */
     .wrap.in-room{width:100%;max-width:none;margin:0}.wrap.in-room>.nav{display:none}
@@ -271,7 +280,7 @@
     function localSnapshot() {
       const game=localGame, me=game.players[0], isTurn=game.phase==='playing'&&game.current===0;
       return {
-        phase:game.phase,is_host:true,players:game.players.map((p,i)=>({
+        phase:game.phase,is_host:true,player_count:game.players.length,ready_count:game.players.length,my_ready:true,players:game.players.map((p,i)=>({
           id:p.id,name:p.name,seat:i,is_me:i===0,hand_size:p.hand.length,
           hand:i===0?p.hand.map((c,j)=>p.known.has(j+1)||game.phase==='finished'?c:null):game.phase==='finished'?p.hand:null,
           score:game.phase==='finished'?p.hand.reduce((a,c)=>a+(c===11||c===12?10:c||0),0):null
@@ -398,11 +407,9 @@
 
       if (data.phase === 'waiting') {
 
-        controls = data.is_host
-
-          ? `<button type="button" class="btn primary" data-action="start" ${players.length < 2 ? 'disabled' : ''}>ابدأ الجولة</button>`
-
-          : `<span class="game-info">مستنيين صاحب الغرفة يبدأ الجولة.</span>`;
+        const readyCount = Number(data.ready_count) || 0;
+        const playerCount = Number(data.player_count) || players.length;
+        controls = `<button type="button" class="btn primary start-ready ${data.my_ready?'is-ready':''}" data-action="ready" ${data.my_ready?'disabled':''} title="${readyCount}/${playerCount} جاهزين" aria-label="Start — ${readyCount} من ${playerCount} جاهزين">${data.my_ready?'جاهز ✓':'Start'}</button>`;
 
       } else if (data.phase === 'playing') {
 
@@ -430,13 +437,13 @@
 
         } else if (data.my_turn) {
 
-          controls = `${!data.last_round ? '<button type="button" class="btn secondary" data-action="call">سكرو!</button>' : ''}
+          controls = `<button type="button" class="btn secondary call-btn" data-action="call" ${data.last_round?'disabled':''}>سكرو</button>
 
             <span class="game-info">${selectedCard!==null?`الورقة ${selectedCard} محددة — اضغط على الأرض لتجربة البصرة.`:'اضغط على الرزمة للسحب، أو على ورقة من إيدك ثم الأرض لتجربة البصرة.'}</span>`;
 
         } else {
 
-          controls = `<span class="game-info">استنى دورك — اللعب بيتحدّث تلقائيًا.</span>`;
+          controls = `<button type="button" class="btn secondary call-btn" data-action="call" disabled>سكرو</button><span class="game-info">استنى دورك — اللعب بيتحدّث تلقائيًا.</span>`;
 
         }
 
@@ -544,6 +551,9 @@
       }).join('');
       const {status, controls} = buildStatusControls(data, players, me, pending);
       const ownTurn = data.phase === 'playing' && data.my_turn && !pending;
+      const morphFromReady = prevRoomData?.phase === 'waiting' && data.phase === 'playing'
+        ? document.querySelector('[data-action="ready"]')?.getBoundingClientRect()
+        : null;
       $('game-content').innerHTML = `
         <div class="game-top">
           <div><div class="room-title">طاولة سكرو</div><div class="game-info">${localMode?'لعب محلي ضد الكمبيوتر':`${escapeHtml(activeRoom)} · ${players.length}/6 لاعبين`}</div></div>
@@ -573,6 +583,7 @@
       animateOpponentMoves(prevRoomData, data);
       flushFlights();
       flushFlips();
+      if (morphFromReady) morphReadyToCall(morphFromReady);
       $('game-screen').classList.add('visible');
       $('wrap').classList.add('in-room');
     }
@@ -688,6 +699,33 @@
           anim.oncancel = () => el.remove();
         });
       }
+      function morphReadyToCall(from) {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || !from) return;
+        const newBtn = document.querySelector('[data-action="call"]');
+        if (!newBtn) return;
+        const to = newBtn.getBoundingClientRect();
+        const ghost = document.createElement('div');
+        ghost.className = 'ready-morph';
+        ghost.style.left = `${from.left}px`;
+        ghost.style.top = `${from.top}px`;
+        ghost.style.width = `${from.width}px`;
+        ghost.style.height = `${from.height}px`;
+        ghost.innerHTML = '<span class="morph-start">Start</span><span class="morph-screw">سكرو</span>';
+        document.body.appendChild(ghost);
+        newBtn.style.visibility = 'hidden';
+        const anim = ghost.animate([
+          {left:`${from.left}px`, top:`${from.top}px`, width:`${from.width}px`, height:`${from.height}px`, transform:'scale(1) rotate(0deg)', opacity:1},
+          {left:`${to.left}px`, top:`${to.top}px`, width:`${to.width}px`, height:`${to.height}px`, transform:'scale(1.08) rotate(-3deg)', opacity:1}
+        ], {duration:560, easing:'cubic-bezier(.2,.8,.2,1)', fill:'forwards'});
+        setTimeout(() => ghost.classList.add('done'), 180);
+        anim.onfinish = () => {
+          newBtn.style.visibility = '';
+          newBtn.classList.add('just-morphed');
+          setTimeout(() => newBtn.classList.remove('just-morphed'), 520);
+          ghost.remove();
+        };
+        anim.oncancel = () => { newBtn.style.visibility = ''; ghost.remove(); };
+      }
     async function roomAction(action, args = {}) {
       prepareFlights(action);
       if (localMode) { await localRoomAction(action); return; }
@@ -700,6 +738,12 @@
         }
         privateNotice=data?.penalty_card!=null?`انتهى الوقت للمرة ${data.timeouts} — تم تخطي الدور وسحب ورقة عقاب.`:`انتهى الوقت — تم تخطي الدور.`;
         await refreshRoom();return;
+      }
+      if (action === 'ready') {
+        const {data,error}=await client.rpc('screw_ready',{p_code:activeRoom});
+        if(error){show(error.message,'error');return;}
+        if(data){prevRoomData=lastRoomData;lastRoomData=data;renderRoom(data);}
+        return;
       }
       const functions = {
         start: ['screw_start_game', {p_code: activeRoom}],

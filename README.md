@@ -9,12 +9,13 @@
 المخططات مطبقة على مشروع Supabase المرتبط حاليًا. إذا نقلت الموقع إلى مشروع آخر:
 
 1. فعّل **Authentication → Sign In / Providers → Allow anonymous sign-ins**.
-2. شغّل `supabase-schema.sql` ثم `supabase-game.sql` ثم `supabase-powers.sql` ثم `supabase-timer.sql` في **SQL Editor**.
+2. شغّل `supabase-schema.sql` ثم `supabase-game.sql` ثم `supabase-powers.sql` ثم `supabase-timer.sql` ثم `supabase-ready.sql` في **SQL Editor**.
 3. حدّث `SUPABASE_URL` و`SUPABASE_KEY` في `index.html` إلى القيم العامة للمشروع الجديد. لا تستخدم `secret` أو `service_role` في المتصفح.
 
 ## اللعب
 
 - من ٢ إلى ٦ لاعبين، بكود غرفة.
+- في الغرفة يضغط كل لاعب **Start**؛ أول ما الكل يجهز تبدأ الجولة تلقائيًا ويتحول الزرار إلى **سكرو**.
 - لكل لاعب ٤ كروت؛ أول كرتين مكشوفتين له فقط.
 - في الدور اسحب كرتًا وبدّله بأحد كروتك أو ارمِه. قيم الكروت الرقمية ٠–١٠.
 - ٧/٨: اكشف ورقة من ورقك؛ ٩/١٠: اكشف ورقة لاعب آخر؛ **عمياني**: بدّل ورقتين دون كشف؛ **بص وبدّل**: اكشف ورقة ثم قرر تبديلها. قيمة الكارتين ١٠ نقاط.
